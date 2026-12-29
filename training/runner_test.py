@@ -156,10 +156,12 @@ class TestEvaluation(unittest.TestCase):
                 return SearchResult({action: int(action == actions[0]) for action in actions}, {})
 
         config = SearchConfig(simulations=1, max_depth=2)
+        replays = []
         with patch.object(evaluation, "CarcassonneGame", side_effect=short_game), \
              patch.object(evaluation, "MonteCarloSearch", new=ObservedSearch):
             random_report = evaluation.evaluate(candidate, pairs=1, seed=17, search_config=config)
-            checkpoint_report = evaluation.evaluate(candidate, opponent, pairs=1, seed=17, search_config=config)
+            checkpoint_report = evaluation.evaluate(candidate, opponent, pairs=1, seed=17, search_config=config,
+                                                    replays=replays)
 
         self.assertEqual(deal_seeds, [deal_seeds[0]] * 4)
         self.assertEqual(random_report["opponent"], "random")
@@ -175,6 +177,10 @@ class TestEvaluation(unittest.TestCase):
             self.assertEqual(report["overall"]["average_score_difference"], 0)
             self.assertEqual(report["by_seat"]["first"]["losses"], 1)
             self.assertEqual(report["by_seat"]["second"]["wins"], 1)
+        self.assertEqual(len(replays), 2)
+        self.assertEqual([replay["candidate_seat"] for replay in replays], [0, 1])
+        self.assertEqual([len(replay["moves"]) for replay in replays], [4, 4])
+        self.assertEqual([replay["winner"] for replay in replays], [1, 1])
 
     def test_random_opponent_uses_seeded_legal_choices(self):
         game = CarcassonneGame(seed=7)

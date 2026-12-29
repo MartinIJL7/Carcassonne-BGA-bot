@@ -168,6 +168,14 @@ python -m training.runner evaluate --checkpoint runs/pilot/iteration-000002/mode
 
 The random opponent picks uniformly from the engine's legal actions. `--opponent-checkpoint` uses a saved model instead. Each pair uses the same starting tile shuffle twice and swaps seats. Both checkpoint players use the same search settings, with training exploration disabled. Evaluation derives deals from its own `--seed` and reports the settings, score differences, and win rates for each seat and overall. Use the same evaluation seed, pair count, and search settings to compare checkpoints.
 
+Evaluation shows a combined progress bar and saves a replay for every game, including each player's score breakdown. Add `--workers 4` to evaluate four games at once using CPU processes. Evaluation also supports `--device cpu` or `--device gpu` for serial evaluation. Worker processes run on CPU. When `--report` is supplied, game logs are saved in a sibling folder named after the report with `-games` appended. Otherwise, a new evaluation folder is created beside the candidate checkpoint. Each game's `replay` field gives its path relative to the report.
+
+For example, from a VS Code PowerShell terminal, compare iteration 6 against the initial model using Ubuntu and four workers:
+
+```powershell
+wsl -d Ubuntu-24.04 --cd /mnt/t/Mess/Carcassonne_BGA_bot --exec /opt/carcassonne-gpu/bin/python -m training.runner evaluate --checkpoint runs/quality-7/iteration-000006/model.keras --opponent-checkpoint runs/quality-7/iteration-000000/model.keras --pairs 4 --seed 2027 --simulations 24 --max-depth 12 --device cpu --workers 4 --report runs/quality-7/eval-6-vs-0.json
+```
+
 ## Record and verify a BGA replay
 
 1. In Chrome, open `chrome://extensions`, enable Developer mode, and use **Load unpacked** to load this workspace's `replay_recorder` folder.

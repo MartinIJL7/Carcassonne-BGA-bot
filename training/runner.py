@@ -13,6 +13,7 @@ from pathlib import Path
 from random import Random
 from tempfile import TemporaryDirectory
 from time import perf_counter
+from uuid import uuid4
 
 import keras
 
@@ -250,6 +251,7 @@ def main() -> int:
     arena.add_argument("--pairs", type=_positive_int, default=4, help="Two games per pair, with swapped seats.")
     arena.add_argument("--seed", type=int, default=2027)
     arena.add_argument("--report", type=Path, help="Optional new JSON file for the results.")
+    arena.add_argument("--workers", type=_positive_int, help="CPU evaluation processes.")
     add_device_argument(arena)
     _search_arguments(arena)
 
@@ -268,17 +270,31 @@ def main() -> int:
                 config = RunConfig(args.seed, args.games, args.updates, args.batch_size, search)
                 path = start_run(args.run_dir, args.iterations, config, workers=args.workers)
             else:
-                if args.report is not None and args.report.exists():
-                    raise FileExistsError(f"Report already exists: {args.report}")
+                report_path = args.report or (args.checkpoint.parent / "evaluations" / uuid4().hex / "report.json")
+                if report_path.exists():
+                    raise FileExistsError(f"Report already exists: {report_path}")
+                replay_dir = report_path.with_name(report_path.stem + "-games")
+                if replay_dir.exists():
+                    raise FileExistsError(f"Replay directory already exists: {replay_dir}")
                 opponent = _load_model(args.opponent_checkpoint) if args.opponent_checkpoint is not None else None
-                report = evaluate(_load_model(args.checkpoint), opponent, pairs=args.pairs,
-                                  seed=args.seed, search_config=search)
-                report["candidate_checkpoint"] = str(args.checkpoint)
-                if args.opponent_checkpoint is not None:
-                    report["opponent_checkpoint"] = str(args.opponent_checkpoint)
-                if args.report is not None:
-                    args.report.parent.mkdir(parents=True, exist_ok=True)
-                    _write_json(args.report, report)
+                with TrainingProgress(1, 1, args.pairs * 2, 0, stream=sys.stderr, label="Evaluation") as progress:
+                    replays = []
+                    report = evaluate(_load_model(args.checkpoint), opponent, pairs=args.pairs,
+                                      seed=args.seed, search_config=search, progress=progress, workers=args.workers,
+                                      candidate_path=args.checkpoint, opponent_path=args.opponent_checkpoint,
+                                      replays=replays)
+                    report["candidate_checkpoint"] = str(args.checkpoint)
+                    if args.opponent_checkpoint is not None:
+                        report["opponent_checkpoint"] = str(args.opponent_checkpoint)
+                    progress.saving("Saving evaluation")
+                    with _publish_directory(replay_dir) as staged:
+                        for number, (game, replay) in enumerate(zip(report["games"], replays, strict=True), 1):
+                            filename = f"game-{number:06d}.json"
+                            _write_json(staged / filename, replay)
+                            game["replay"] = f"{replay_dir.name}/{filename}"
+                    report_path.parent.mkdir(parents=True, exist_ok=True)
+                    _write_json(report_path, report)
+                    progress.complete(f"Saved {report_path}")
                 print(json.dumps(report, indent=2))
                 return 0
         print(f"Latest checkpoint {path}", flush=True)

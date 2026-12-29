@@ -12,8 +12,9 @@ BAR_WIDTH = 10
 
 class TrainingProgress:
     def __init__(self, iteration: int, total_iterations: int, games: int, updates: int,
-                 *, stream: TextIO | None = None):
+                 *, stream: TextIO | None = None, label: str | None = None):
         self.iteration = iteration
+        self.label = label or f"Iteration {iteration}/{total_iterations}"
         self.total_iterations = total_iterations
         self.games = games
         self.updates = updates
@@ -38,7 +39,7 @@ class TrainingProgress:
     def _show(self, status: str, units: int | float, *, milestone: bool = True, finish: bool = False) -> None:
         completed = (self.iteration - 1) * self.iteration_units + units
         overall = int(100 * completed / (self.total_iterations * self.iteration_units))
-        line = f"Iteration {self.iteration}/{self.total_iterations} | {status} | Overall {overall}%"
+        line = f"{self.label} | {status} | Overall {overall}%"
         if self.interactive:
             print(f"\r{line:<{self.line_width}}", end="\n" if finish else "", file=self.stream, flush=True)
             self.line_width = 0 if finish else len(line)
@@ -66,8 +67,8 @@ class TrainingProgress:
         self._show(f"Weight updates {completed}/{self.updates}", self.game_units + completed,
                    milestone=completed in (0, self.updates))
 
-    def saving(self) -> None:
-        self._show("Saving checkpoint", self.game_units + self.updates)
+    def saving(self, status: str = "Saving checkpoint") -> None:
+        self._show(status, self.game_units + self.updates)
 
     def complete(self, status: str) -> None:
         self._show(status, self.iteration_units, finish=True)
