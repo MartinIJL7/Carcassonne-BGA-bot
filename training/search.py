@@ -2,7 +2,7 @@
 
 import json
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from math import isfinite, sqrt, tanh
 from random import Random
 from typing import TYPE_CHECKING
@@ -18,7 +18,7 @@ from carcassonne.tile_sets.supplementary_rules import SupplementaryRule
 from carcassonne.utils.action_util import ActionUtil
 from carcassonne.utils.state_updater import StateUpdater
 
-from .encoding import encode_position
+from .encoding import EncodedPosition, encode_position
 
 if TYPE_CHECKING:
     from .model import PolicyValueModel, Prediction
@@ -39,6 +39,7 @@ class SearchConfig:
 class SearchResult:
     visits: dict[Action, int]
     policy: dict[Action, float]
+    encoded_position: EncodedPosition | None = field(default=None, compare=False, repr=False)
 
 
 @dataclass
@@ -131,7 +132,11 @@ class MonteCarloSearch:
 
         nodes: dict[str, _Node] = {}
         predictions: dict[str, Prediction] = {}
-        prediction = self.model.predict(encode_position(observation, actions)) if self.model is not None else None
+        position = None
+        prediction = None
+        if self.model is not None:
+            position = encode_position(observation, actions)
+            prediction = self.model.predict(position)
         priors = self._priors(actions, prediction)
         if explore:
             noise = [rng.gammavariate(0.3, 1.0) for _ in priors]
@@ -144,7 +149,7 @@ class MonteCarloSearch:
 
         visits = {action: edge.visits for action, edge in root.edges.items()}
         count = sum(visits.values())
-        return SearchResult(visits, {action: visits[action] / count for action in visits})
+        return SearchResult(visits, {action: visits[action] / count for action in visits}, encoded_position=position)
 
     @staticmethod
     def _priors(actions: Sequence[Action], prediction: "Prediction | None") -> dict[Action, float]:

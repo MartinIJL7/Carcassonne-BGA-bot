@@ -1,6 +1,7 @@
 import unittest
+from unittest.mock import patch
 
-from ..board_analysis import analyze_position
+from ..board_analysis import PositionAnalysis, analyze_position
 from ..carcassonne_game import CarcassonneGame
 from ..carcassonne_game_state import CarcassonneGameState
 from ..objects.actions.meeple_action import MeepleAction
@@ -71,11 +72,12 @@ class TestBoardAnalysis(unittest.TestCase):
         for name, tile in base_tiles.items():
             if name not in base_tile_counts:
                 continue
-            expected = {(move.coordinate.row, move.coordinate.column, move.turns)
-                        for move in TilePositionFinder.possible_playing_positions(game.state, tile)}
+            moves = [(move.coordinate.row, move.coordinate.column, move.turns)
+                     for move in TilePositionFinder.possible_playing_positions(game.state, tile)]
+            self.assertEqual(moves, sorted(moves), name)
             actual = {(row, column, turn) for (row, column), fit in analysis.fits.items()
                       for turn in fit.rotations.get(name, ())}
-            self.assertEqual(actual, expected, name)
+            self.assertEqual(actual, set(moves), name)
         square = next(fit for fit in analysis.fits.values() if fit.matches)
         expected = sum(analysis.inventory.by_type[name].availability.remaining[0] for name in square.matches)
         self.assertEqual(square.availability.remaining, (expected, expected))
@@ -115,6 +117,11 @@ class TestBoardAnalysis(unittest.TestCase):
         game.step(0, placement)
         actual = analyze_position(game.get_observation(0))
         self.assertEqual(preview.inventory.by_type, actual.inventory.by_type)
+        for square, expected in actual.fits.items():
+            fit = preview.fit_at(square)
+            self.assertEqual(fit.rotations, expected.rotations)
+            self.assertEqual(fit.availability, expected.availability)
+        self.assertIsNone(preview.fit_at((above.row, above.column)))
         self.assertEqual({key: value.rotations for key, value in preview.fits.items()},
                          {key: value.rotations for key, value in actual.fits.items()})
         self.assertEqual(preview.fields, actual.fields)
@@ -135,10 +142,11 @@ class TestBoardAnalysis(unittest.TestCase):
             state.placed_meeples[player] = [MeeplePosition(
                 MeepleType.FARMER, CoordinateWithSide(Coordinate(row + offset, column + 1), Side.TOP_LEFT)
             )]
-        analysis = analyze_position(game.get_observation(0))
+        with patch.object(PositionAnalysis, "_rotations_at", side_effect=AssertionError("Unexpected tile-fit lookup")):
+            analysis = analyze_position(game.get_observation(0))
+            self.assertEqual(analysis.projected_scores, (3, 3))
         field = next(field for field in analysis.fields if field.claimed)
         self.assertEqual(field.farmers, (1, 1))
         self.assertEqual(field.controllers, (0, 1))
         self.assertEqual(field.completed_cities, 1)
         self.assertEqual(field.awarded_points, (3, 3))
-        self.assertEqual(analysis.projected_scores, (3, 3))

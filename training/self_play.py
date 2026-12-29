@@ -61,7 +61,10 @@ def play_self_game(game: CarcassonneGame, search: MonteCarloSearch, *,
         observation = game.get_observation(player)
         actions = game.get_possible_actions()
         result = search.search(observation, actions, search_rng, explore=True)
-        examples.append((player, encode_position(observation, actions), result.policy))
+        position = result.encoded_position
+        if position is None:
+            position = encode_position(observation, actions)
+        examples.append((player, position, result.policy))
         selected = move_rng.choices(actions, weights=[result.policy[action] for action in actions])[0]
         game.step(player, selected, statistics=statistics)
         move = {"number": len(moves) + 1, "player": player, "phase": observation["phase"],

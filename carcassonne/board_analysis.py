@@ -120,11 +120,15 @@ class PositionAnalysis:
         self.player = evidence["player"]
         self.inventory = TileInventory(evidence, (tile.description for tile in self.tiles.values()))
         self._height, self._width = len(state.board), len(state.board[0])
-        if geometry is None:
-            frontier = {neighbor for square in tiles for neighbor in self._neighbors(square) if neighbor not in tiles}
-            geometry = {square: self._rotations_at(square) for square in sorted(frontier)}
         self._geometry = geometry
         self._known_farms = farms
+
+    def _frontier_geometry(self) -> dict:
+        if self._geometry is None:
+            frontier = {neighbor for square in self.tiles for neighbor in self._neighbors(square)
+                        if neighbor not in self.tiles}
+            self._geometry = {square: self._rotations_at(square) for square in sorted(frontier)}
+        return self._geometry
 
     def _neighbors(self, square: Square):
         row, column = square
@@ -140,7 +144,12 @@ class PositionAnalysis:
     def fits(self) -> Mapping[Square, SquareFit]:
         """All empty squares adjacent to the board. Other squares have zero fits."""
         return MappingProxyType({square: SquareFit(rotations, self.inventory)
-                                 for square, rotations in self._geometry.items()})
+                                 for square, rotations in self._frontier_geometry().items()})
+
+    def fit_at(self, square: Square) -> SquareFit | None:
+        """Look up fitting tiles for one frontier square."""
+        rotations = self._frontier_geometry().get(square)
+        return SquareFit(rotations, self.inventory) if rotations is not None else None
 
     @cached_property
     def _farms(self) -> tuple[Farm, ...]:
@@ -237,7 +246,7 @@ class PositionAnalysis:
         turns = action.tile_rotations
         if (state.phase != GamePhase.TILES or self.player != state.current_player or held is None
                 or action.tile.description != held["description"] or action.tile.turns != turns
-                or turns not in self._geometry.get(square, {}).get(held["description"], ())):
+                or turns not in self._frontier_geometry().get(square, {}).get(held["description"], ())):
             raise ValueError("A placement preview requires a legal placement of the observer's tile.")
 
         placed = base_tiles[held["description"]].turn(turns)
@@ -250,7 +259,7 @@ class PositionAnalysis:
         hands[self.player] = 0
         evidence = {**self._evidence, "held_tile": None, "hand_sizes": hands}
         tiles = {**self.tiles, square: placed}
-        geometry = self._geometry.copy()
+        geometry = self._frontier_geometry().copy()
         geometry.pop(square)
         analysis = PositionAnalysis(preview, tiles, evidence, geometry, self._farms_after_placement(preview, square))
         for neighbor in self._neighbors(square):

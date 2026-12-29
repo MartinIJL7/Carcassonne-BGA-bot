@@ -191,7 +191,7 @@ def encode_position(observation: dict, legal_actions: Sequence[Action]) -> Encod
             preview = analysis.preview(action)
             offset = ACTION_GEOMETRY + 2
             for dr, dc in PREVIEW_OFFSETS:
-                fit = preview.fits.get((row + dr, column + dc))
+                fit = preview.fit_at((row + dr, column + dc))
                 if fit is not None:
                     _encode_fit(features[offset:offset + FIT_FEATURES], fit)
                 offset += FIT_FEATURES

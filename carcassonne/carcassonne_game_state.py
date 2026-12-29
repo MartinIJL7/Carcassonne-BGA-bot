@@ -121,7 +121,7 @@ class CarcassonneGameState:
         return {
             "supplementary_rules": [rule.value for rule in self.supplementary_rules],
             "board": [
-                [optional_tile_to_json(tile) for tile in row]
+                [tile_registry.tile_to_json(tile) if tile is not None else None for tile in row]
                 for row in self.board
             ],
             "starting_position": self.starting_position.to_json(),

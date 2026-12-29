@@ -2,6 +2,7 @@ import unittest
 from pathlib import Path
 from random import Random
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 import keras
 import numpy as np
@@ -137,10 +138,15 @@ class TestPolicyValueModel(unittest.TestCase):
 
     def test_self_play_labels_both_players_on_equal_scores(self):
         class PassMeeples:
-            @staticmethod
-            def search(observation, actions, rng, *, explore):
+            def __init__(self):
+                self.positions = []
+
+            def search(self, observation, actions, rng, *, explore):
                 selected = PassAction() if PassAction() in actions else actions[0]
-                return SearchResult(dict.fromkeys(actions, 0), {action: float(action == selected) for action in actions})
+                position = encode_position(observation, actions) if len(actions) > 1 else None
+                self.positions.append(position)
+                return SearchResult(dict.fromkeys(actions, 0), {action: float(action == selected) for action in actions},
+                                    encoded_position=position)
 
         game = CarcassonneGame(seed=7)
         start = game.state.starting_position
@@ -150,8 +156,14 @@ class TestPolicyValueModel(unittest.TestCase):
         replayed = CarcassonneGame(seed=7)
         replayed.state = CarcassonneGameState.from_json(game.state.to_json())
         progress = []
-        result = play_self_game(game, PassMeeples(), search_rng=Random(1), move_rng=Random(2),
-                                on_progress=lambda resolved, total: progress.append((resolved, total)))
+        search = PassMeeples()
+        with patch("training.self_play.encode_position", wraps=encode_position) as encoded:
+            result = play_self_game(game, search, search_rng=Random(1), move_rng=Random(2),
+                                    on_progress=lambda resolved, total: progress.append((resolved, total)))
+        self.assertEqual(encoded.call_count, sum(position is None for position in search.positions))
+        for position, example in zip(search.positions, result.examples, strict=True):
+            if position is not None:
+                self.assertIs(example.position, position)
         self.assertEqual(progress, [(0, 3), (1, 3), (2, 3), (3, 3)])
         self.assertEqual(result.scores, (0, 0))
         self.assertEqual(result.winner, 1)
@@ -173,9 +185,11 @@ class TestPolicyValueModel(unittest.TestCase):
         class ObservedEvaluator:
             def __init__(self):
                 self.seats = set()
+                self.positions = []
 
             def predict(self, position):
                 self.seats.add(int(position.game[-1]))
+                self.positions.append(position)
                 probability = 1 / len(position.actions)
                 return Prediction(dict.fromkeys(position.actions, probability), {Outcome.LOSS: 0.4, Outcome.WIN: 0.6})
 
@@ -186,6 +200,7 @@ class TestPolicyValueModel(unittest.TestCase):
         search = MonteCarloSearch(SearchConfig(simulations=2, max_depth=3), model=evaluator)
         result = search.search(game.get_observation(0), actions, Random(5))
         self.assertEqual(evaluator.seats, {0, 1})
+        self.assertIs(result.encoded_position, evaluator.positions[0])
         self.assertEqual(sum(result.visits.values()), 2)
         self.assertAlmostEqual(sum(result.policy.values()), 1)
 
