@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import sys
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from functools import partial
@@ -18,6 +19,7 @@ from carcassonne.objects.actions.action import Action
 from carcassonne.objects.actions.tile_action import TileAction
 from carcassonne.objects.game_phase import GamePhase
 
+from .device import add_device_argument, configure_device
 from .encoding import EncodedPosition, encode_position
 from .model import Outcome, PolicyValueModel, TrainingExample
 from .progress import TrainingProgress
@@ -155,6 +157,7 @@ def main() -> int:
     parser.add_argument("--smoke", action="store_true", help="Run exactly one game and one weight update.")
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--output-dir", type=Path, help="New directory for the checkpoint, report, and replay.")
+    add_device_argument(parser)
     args = parser.parse_args()
     if not args.smoke:
         parser.print_help()
@@ -164,6 +167,11 @@ def main() -> int:
     output = args.output_dir or (Path("runs") / f"smoke-{args.seed}")
     if output.exists():
         parser.error(f"output directory already exists: {output}")
+    try:
+        device = configure_device(args.device)
+    except (RuntimeError, ValueError) as error:
+        parser.exit(1, f"{error}\n")
+    print(f"TensorFlow device {device}", file=sys.stderr, flush=True)
     report = run_smoke(args.seed, output)
     print(f"Verified {report['updates']} optimizer update and reloaded {output / report['checkpoint']}.", flush=True)
     return 0

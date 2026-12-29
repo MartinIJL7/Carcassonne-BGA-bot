@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 import re
+import sys
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from errno import EACCES, EAGAIN, EDEADLK
@@ -15,6 +16,7 @@ from time import perf_counter
 
 import keras
 
+from .device import add_device_argument, configure_device
 from .evaluation import evaluate
 from .model import PolicyValueModel
 from .progress import TrainingProgress
@@ -229,6 +231,7 @@ def main() -> int:
     for command in (start, resume):
         command.add_argument("--run-dir", type=Path, required=True)
         command.add_argument("--iterations", type=_positive_int, required=True, help="Total iterations to reach.")
+        add_device_argument(command)
     start.add_argument("--seed", type=int, default=7)
     start.add_argument("--games", type=_positive_int, default=1, help="Games per iteration.")
     start.add_argument("--updates", type=_positive_int, default=1, help="Optimizer updates per iteration.")
@@ -241,6 +244,7 @@ def main() -> int:
     arena.add_argument("--pairs", type=_positive_int, default=4, help="Two games per pair, with swapped seats.")
     arena.add_argument("--seed", type=int, default=2027)
     arena.add_argument("--report", type=Path, help="Optional new JSON file for the results.")
+    add_device_argument(arena)
     _search_arguments(arena)
 
     args = parser.parse_args()
@@ -248,6 +252,8 @@ def main() -> int:
         parser.print_help()
         return 0
     try:
+        device = configure_device(args.device)
+        print(f"TensorFlow device {device}", file=sys.stderr, flush=True)
         if args.command == "resume":
             path = resume_run(args.run_dir, args.iterations)
         else:

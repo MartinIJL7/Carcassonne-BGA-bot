@@ -10,16 +10,45 @@ A two-player Carcassonne bot for the standard 72-tile base game with farmers. Th
 
 Planned work includes longer training runs, a local play UI, and Board Game Arena integration.
 
+## Training setup
+
+**Use Ubuntu 24.04 under WSL2 for CPU training on Windows.** The Ubuntu CPU setup was fastest in the project's benchmark. You can keep editing the repository in VS Code on Windows. Ubuntu can open the same files on `/mnt/t/`, including the checkpoints and game logs in `runs/`.
+
+### Ubuntu on WSL2
+
+To set up WSL2 on a new Windows machine, run `wsl --install -d Ubuntu-24.04` in administrator PowerShell. Restart if prompted, then launch Ubuntu and complete its first-run setup. [Microsoft WSL setup](https://learn.microsoft.com/windows/wsl/install)
+
+Run the following in Ubuntu. Adjust the repository path if it is on another drive.
+
+```bash
+sudo apt update
+sudo apt install python3-venv
+cd /mnt/t/Mess/Carcassonne_BGA_bot
+python3 -m venv ~/.venvs/carcassonne
+source ~/.venvs/carcassonne/bin/activate
+python -m pip install -r requirements-training.txt
+```
+
+Run the training commands below from the repository with this environment active. In a new Ubuntu terminal, activate it again with `source ~/.venvs/carcassonne/bin/activate`.
+
+### Native Windows
+
+If you prefer native Windows, use the Python 3.10.11 environment in `.venv` and install the same CPU requirements from the repository root.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-training.txt
+```
+
+Use `.\.venv\Scripts\python.exe` in place of `python` in the examples below.
+
 ## Rules engine
 
 The engine runs two-player base Carcassonne with farmers. One of the 72 base tiles is placed before the first turn. Each player starts with seven playable meeples and one held tile, leaving 69 tiles in the pile. The game uses a board large enough for every possible chain of base tiles.
 
-The workspace uses one Windows x64 Python 3.10.11 virtual environment in `.venv`, backed by the local Python installation in `.python`. The engine uses the standard library.
+The engine uses the standard library. Run its tests from the repository root with the same Python environment you use for training.
 
-Run the engine tests from the workspace root in PowerShell using the same interpreter that will run the trainer.
-
-```powershell
-.\.venv\Scripts\python.exe -m unittest discover -s .\carcassonne\tests -t . -p '*_test.py'
+```bash
+python -m unittest discover -s carcassonne/tests -t . -p '*_test.py'
 ```
 
 The entry point is `carcassonne.carcassonne_game.CarcassonneGame`. Use `CarcassonneGame(seed=7)` for a repeatable shuffle, `get_possible_actions()` to enumerate actions, and `step(player, action)` to apply one. A player draws their next tile after resolving their meeple choice and turn scoring. A sole `PassAction` in the tile phase discards an unplaceable tile and draws a replacement for the same player while the pile has tiles. Once the pile is empty, players finish using their held tiles. `is_finished()` identifies the final state, and `state.scores` holds each player's score. `get_winner()` applies BGA's tie-break, which awards equal final scores to the player who started second.
@@ -50,9 +79,8 @@ print(preview.meeple_projections)
 
 The TensorFlow/Keras model supports the same two-player, 72-tile base game with farmers. It represents the occupied board and its frontier in a variable-size tensor. It uses the tile inventory, fit and odds maps, field statistics, projected scores, and the changes from each legal placement. It scores the engine's exact legal actions and predicts win or loss from the acting player's perspective. The acting player sees whether they started second for the final-score tie-break. Earlier three-outcome checkpoints need a new model because the inputs and value output changed.
 
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements-training.txt
-.\.venv\Scripts\python.exe -m unittest training.model_test
+```bash
+python -m unittest training.model_test
 ```
 
 ```python
@@ -71,8 +99,8 @@ prediction = model.predict(position)
 
 ## Search and self-play smoke check
 
-```powershell
-.\.venv\Scripts\python.exe -m training.self_play --smoke --seed 7
+```bash
+python -m training.self_play --smoke --seed 7
 ```
 
 The command plays one game with two simulations per decision and up to 12 decisions per simulation. It fits one batch of eight positions, then saves and reloads a checkpoint in `runs/smoke-7/`. Choose a new directory with `--output-dir` to repeat the run. `report.json` records the seed, search settings, final score, winner, and training loss.
@@ -84,9 +112,15 @@ The command plays one game with two simulations per decision and up to 12 decisi
 
 Start a new run, then resume it to a new **total** iteration count.
 
+```bash
+python -m training.runner start --run-dir runs/pilot --iterations 1 --seed 7 --device cpu
+python -m training.runner resume --run-dir runs/pilot --iterations 2 --device cpu
+```
+
+For this workspace's Ubuntu installation at `/opt/carcassonne-gpu`, you can resume `quality-7` directly from the PowerShell terminal inside Windows VS Code.
+
 ```powershell
-.\.venv\Scripts\python.exe -m training.runner start --run-dir runs\pilot --iterations 1 --seed 7
-.\.venv\Scripts\python.exe -m training.runner resume --run-dir runs\pilot --iterations 2
+wsl -d Ubuntu-24.04 --cd /mnt/t/Mess/Carcassonne_BGA_bot --exec /opt/carcassonne-gpu/bin/python -m training.runner resume --run-dir runs/quality-7 --iterations 6 --device cpu
 ```
 
 The defaults are one self-play game and one update on eight positions per iteration, with two search simulations and a depth of 12. Set `--games`, `--updates`, `--batch-size`, `--simulations`, `--max-depth`, and `--exploration` when starting a run. `run.json` saves those settings. Each numbered iteration directory holds the `.keras` checkpoint and `report.json` with game seeds, scores, losses, optimizer steps, and elapsed time. The checkpoint at `iteration-000000` contains the starting weights.
@@ -97,13 +131,33 @@ Each completed iteration also saves one move log per self-play game, beginning w
 
 The log's `summary` gives each player's rank, final score, points from roads, cities, monasteries, and fields, and number of meeples placed. `remaining_meeples` counts the meeples in reserve when the last turn ends, before final scoring returns pieces from the board.
 
-Press Ctrl+C to stop. `resume` loads the last complete checkpoint and repeats any unfinished iteration with the same seeds. Completed checkpoints stay available for comparison. Give `start` a new directory each time. Use `resume` with the existing directory to keep its weights, optimizer state, and settings.
+Press Ctrl+C to stop. `resume` loads the last complete checkpoint and repeats any unfinished iteration with the same seeds. Completed checkpoints stay available for comparison. Give `start` a new directory each time. To move an existing run from Windows to Ubuntu, stop the Windows trainer and use `resume` with the same run directory.
+
+## Optional NVIDIA GPU support
+
+The trainer uses the CPU by default. `start`, `resume`, `evaluate`, and the self-play smoke check accept `--device gpu`. GPU mode checks that TensorFlow can run a calculation on the GPU before it opens the training run. It grows GPU memory as needed and uses float32 precision for model operations.
+
+With [Ubuntu on WSL2](#ubuntu-on-wsl2) set up and a current NVIDIA Windows driver installed, create a separate environment for GPU experiments. Run these commands from the repository in Ubuntu. [TensorFlow GPU setup](https://www.tensorflow.org/install/pip#windows-wsl2)
+
+```bash
+python3 -m venv ~/.venvs/carcassonne-gpu
+source ~/.venvs/carcassonne-gpu/bin/activate
+python -m pip install -r requirements-training-gpu.txt
+python -c "import tensorflow as tf; print(tf.config.list_physical_devices('GPU'))"
+```
+
+To compare CPU and GPU search, run both commands in this same Ubuntu environment. The benchmark uses three fixed positions from a saved game and the same checkpoint and search settings for both devices. Choose unused report filenames when repeating the benchmark.
+
+```bash
+python -m training.benchmark --run-dir runs/quality-7 --iteration 2 --device cpu --report runs/quality-7/benchmark-wsl-cpu.json
+python -m training.benchmark --run-dir runs/quality-7 --iteration 2 --device gpu --report runs/quality-7/benchmark-wsl-gpu.json --compare runs/quality-7/benchmark-wsl-cpu.json
+```
 
 ## Compare checkpoints
 
-```powershell
-.\.venv\Scripts\python.exe -m training.runner evaluate --checkpoint runs\pilot\iteration-000002\model.keras --pairs 1 --report runs\pilot\vs-random.json
-.\.venv\Scripts\python.exe -m training.runner evaluate --checkpoint runs\pilot\iteration-000002\model.keras --opponent-checkpoint runs\pilot\iteration-000001\model.keras --pairs 1
+```bash
+python -m training.runner evaluate --checkpoint runs/pilot/iteration-000002/model.keras --pairs 1 --report runs/pilot/vs-random.json
+python -m training.runner evaluate --checkpoint runs/pilot/iteration-000002/model.keras --opponent-checkpoint runs/pilot/iteration-000001/model.keras --pairs 1
 ```
 
 The random opponent picks uniformly from the engine's legal actions. `--opponent-checkpoint` uses a saved model instead. Each pair uses the same starting tile shuffle twice and swaps seats. Both checkpoint players use the same search settings, with training exploration disabled. Evaluation derives deals from its own `--seed` and reports the settings, score differences, and win rates for each seat and overall. Use the same evaluation seed, pair count, and search settings to compare checkpoints.

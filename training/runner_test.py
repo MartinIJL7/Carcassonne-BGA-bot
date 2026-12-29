@@ -11,6 +11,7 @@ from carcassonne.carcassonne_game_state import action_to_json
 from carcassonne.tile_sets.base_deck import base_tiles
 
 from . import evaluation, runner
+from .device import configure_device
 from .encoding import encode_position
 from .model import Outcome, PolicyValueModel, TrainingExample, build_model
 from .progress import TrainingProgress
@@ -87,6 +88,13 @@ class TestRunner(unittest.TestCase):
                 second.write_bytes(b"corrupt completed checkpoint")
                 with self.assertRaisesRegex(ValueError, "Cannot load checkpoint.*iteration-000002"):
                     runner.resume_run(run, target_iterations=3)
+
+
+class TestDevice(unittest.TestCase):
+    def test_gpu_request_fails_if_tensorflow_detects_no_gpu(self):
+        with patch("training.device.tf.config.list_physical_devices", return_value=[]):
+            with self.assertRaisesRegex(RuntimeError, "TensorFlow cannot see a GPU"):
+                configure_device("gpu")
 
 
 class TestTrainingProgress(unittest.TestCase):
