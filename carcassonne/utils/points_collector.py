@@ -1,6 +1,7 @@
 from typing import Set
 
 from ..carcassonne_game_state import CarcassonneGameState
+from ..game_statistics import GameStatistics
 from ..objects.city import City
 from ..objects.coordinate import Coordinate
 from ..objects.coordinate_with_side import CoordinateWithSide
@@ -23,8 +24,16 @@ FARM_POINTS_PER_CITY = 3
 
 class PointsCollector:
 
+    @staticmethod
+    def award_points(game_state: CarcassonneGameState, player: int, points: int, feature: str,
+                     statistics: GameStatistics | None) -> None:
+        game_state.scores[player] += points
+        if statistics is not None:
+            statistics.points[player][feature] += points
+
     @classmethod
-    def remove_meeples_and_collect_points(cls, game_state: CarcassonneGameState, coordinate: Coordinate):
+    def remove_meeples_and_collect_points(cls, game_state: CarcassonneGameState, coordinate: Coordinate,
+                                          *, statistics: GameStatistics | None = None):
         # print("[debug] points_collector.py:28 3f1e5b remove meeples and collect points")
 
         # Points for finished cities
@@ -37,7 +46,7 @@ class PointsCollector:
                     continue
                 points = cls.count_city_points(game_state=game_state, city=city)
                 for winning_player in cls.get_winning_players(meeple_counts_per_player):
-                    game_state.scores[winning_player] += points
+                    cls.award_points(game_state, winning_player, points, "cities", statistics)
                 MeepleUtil.remove_meeples(game_state=game_state, meeples=meeples)
 
         # Points for finished roads
@@ -50,7 +59,7 @@ class PointsCollector:
                     continue
                 points = cls.count_road_points(game_state=game_state, road=road)
                 for winning_player in cls.get_winning_players(meeple_counts_per_player):
-                    game_state.scores[winning_player] += points
+                    cls.award_points(game_state, winning_player, points, "roads", statistics)
                 MeepleUtil.remove_meeples(game_state=game_state, meeples=meeples)
 
         # Points for finished chapels
@@ -70,7 +79,7 @@ class PointsCollector:
                     if points == 9:
                         # print("Chapel or flowers finished for player", str(meeple_of_player))
                         # print(points, "points for player", meeple_of_player)
-                        game_state.scores[meeple_of_player] += points
+                        cls.award_points(game_state, meeple_of_player, points, "monasteries", statistics)
 
                         meeples_per_player = []
                         for _ in range(game_state.players):
@@ -162,8 +171,10 @@ class PointsCollector:
         return points
 
     @classmethod
-    def count_final_scores(cls, game_state: CarcassonneGameState):
+    def count_final_scores(cls, game_state: CarcassonneGameState, *, statistics: GameStatistics | None = None):
         # print('count final scores')
+        if statistics is not None:
+            statistics.remaining_meeples = tuple(game_state.meeples)
 
         for player, placed_meeples in enumerate(game_state.placed_meeples):
 
@@ -185,7 +196,7 @@ class PointsCollector:
                     meeple_counts_per_player = cls.get_meeple_counts_per_player(meeples)
                     points = cls.count_city_points(game_state=game_state, city=city)
                     for winning_player in cls.get_winning_players(meeple_counts_per_player):
-                        game_state.scores[winning_player] += points
+                        cls.award_points(game_state, winning_player, points, "cities", statistics)
 
                     MeepleUtil.remove_meeples(game_state=game_state, meeples=meeples)
                     continue
@@ -197,7 +208,7 @@ class PointsCollector:
                     meeple_counts_per_player = cls.get_meeple_counts_per_player(meeples)
                     points = cls.count_road_points(game_state=game_state, road=road)
                     for winning_player in cls.get_winning_players(meeple_counts_per_player):
-                        game_state.scores[winning_player] += points
+                        cls.award_points(game_state, winning_player, points, "roads", statistics)
                     MeepleUtil.remove_meeples(game_state=game_state, meeples=meeples)
                     continue
 
@@ -206,7 +217,7 @@ class PointsCollector:
                                                            coordinate=meeple_position.coordinate_with_side.coordinate)
                     # print("Collecting points for unfinished chapel or flowers for player", str(player))
                     # print(points, "points for player", player)
-                    game_state.scores[player] += points
+                    cls.award_points(game_state, player, points, "monasteries", statistics)
 
                     meeples_per_player = []
                     for _ in range(game_state.players):
@@ -222,7 +233,7 @@ class PointsCollector:
                     meeple_counts_per_player = cls.get_meeple_counts_per_player(meeples)
                     points = cls.count_farm_points(game_state=game_state, farm=farm)
                     for winning_player in cls.get_winning_players(meeple_counts_per_player):
-                        game_state.scores[winning_player] += points
+                        cls.award_points(game_state, winning_player, points, "fields", statistics)
                     MeepleUtil.remove_meeples(game_state=game_state, meeples=meeples)
                     continue
 

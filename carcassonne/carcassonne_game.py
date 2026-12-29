@@ -2,6 +2,7 @@ from collections.abc import Sequence
 from random import Random
 
 from .carcassonne_game_state import CarcassonneGameState
+from .game_statistics import GameStatistics
 from .objects.actions.action import Action
 from .objects.coordinate import Coordinate
 from .tile_sets.base_deck import base_tile_counts, base_tiles
@@ -57,11 +58,11 @@ class CarcassonneGame:
             return []
         return ActionUtil.get_possible_actions(self.state)
 
-    def step(self, player: int, action: Action) -> None:
+    def step(self, player: int, action: Action, *, statistics: GameStatistics | None = None) -> None:
         if player != self.get_current_player():
             raise ValueError("Only the active player can act.")
         for legal_action in self.get_possible_actions():
             if legal_action == action:
-                self.state = StateUpdater.apply_action(self.state, legal_action)
+                self.state = StateUpdater.apply_action(self.state, legal_action, statistics=statistics)
                 return
         raise ValueError("Action is illegal in the current position.")

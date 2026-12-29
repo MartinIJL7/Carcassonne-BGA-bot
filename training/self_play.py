@@ -11,6 +11,7 @@ import numpy as np
 
 from carcassonne.carcassonne_game import CarcassonneGame
 from carcassonne.carcassonne_game_state import action_to_json
+from carcassonne.game_statistics import GameStatistics
 from carcassonne.objects.actions.action import Action
 
 from .encoding import EncodedPosition, encode_position
@@ -25,10 +26,11 @@ class SelfPlayGame:
     winner: int
     examples: tuple[TrainingExample, ...]
     moves: tuple[dict, ...]
+    summary: tuple[dict, ...]
 
     def replay(self, seed: int) -> dict:
         return {"format_version": 1, "seed": seed, "first_player": self.first_player,
-                "scores": self.scores, "winner": self.winner, "moves": self.moves}
+                "scores": self.scores, "winner": self.winner, "summary": self.summary, "moves": self.moves}
 
 
 @dataclass(frozen=True)
@@ -42,6 +44,7 @@ def play_self_game(game: CarcassonneGame, search: MonteCarloSearch, *,
                    search_rng: Random, move_rng: Random) -> SelfPlayGame:
     examples: list[tuple[int, EncodedPosition, dict[Action, float]]] = []
     moves: list[dict] = []
+    statistics = GameStatistics(game.state.players)
     while not game.is_finished():
         player = game.get_current_player()
         observation = game.get_observation(player)
@@ -49,7 +52,7 @@ def play_self_game(game: CarcassonneGame, search: MonteCarloSearch, *,
         result = search.search(observation, actions, search_rng, explore=True)
         examples.append((player, encode_position(observation, actions), result.policy))
         selected = move_rng.choices(actions, weights=[result.policy[action] for action in actions])[0]
-        game.step(player, selected)
+        game.step(player, selected, statistics=statistics)
         move = {"number": len(moves) + 1, "player": player, "phase": observation["phase"],
                 "action": action_to_json(selected), "scores": tuple(game.state.scores)}
         if len(game.state.discarded_tiles) > len(observation["discarded_tiles"]):
@@ -58,11 +61,13 @@ def play_self_game(game: CarcassonneGame, search: MonteCarloSearch, *,
 
     scores = tuple(game.state.scores)
     first_player = game.state.first_player
+    winner = game.get_winner()
     training_examples = tuple(
         TrainingExample(position, policy, Outcome.from_scores(scores, player, first_player=first_player))
         for player, position, policy in examples
     )
-    return SelfPlayGame(scores, first_player, game.get_winner(), training_examples, tuple(moves))
+    summary = statistics.summary(scores, winner)
+    return SelfPlayGame(scores, first_player, winner, training_examples, tuple(moves), summary)
 
 
 def run_iteration(model: PolicyValueModel, *, seed: int, search_config: SearchConfig = SearchConfig(),

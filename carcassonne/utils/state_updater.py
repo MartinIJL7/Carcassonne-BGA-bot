@@ -1,4 +1,5 @@
 from ..carcassonne_game_state import CarcassonneGameState
+from ..game_statistics import GameStatistics
 from ..objects.actions.action import Action
 from ..objects.actions.meeple_action import MeepleAction
 from ..objects.actions.pass_action import PassAction
@@ -32,11 +33,14 @@ class StateUpdater:
         return game_state
 
     @staticmethod
-    def play_meeple(game_state: CarcassonneGameState, meeple_action: MeepleAction) -> CarcassonneGameState:
+    def play_meeple(game_state: CarcassonneGameState, meeple_action: MeepleAction,
+                    *, statistics: GameStatistics | None = None) -> CarcassonneGameState:
         if not meeple_action.remove:
             game_state.placed_meeples[game_state.current_player].append(
                 MeeplePosition(meeple_type=meeple_action.meeple_type,
                                coordinate_with_side=meeple_action.coordinate_with_side))
+            if statistics is not None:
+                statistics.meeples_placed[game_state.current_player] += 1
         else:
             game_state.placed_meeples[game_state.current_player].remove(
                 MeeplePosition(meeple_type=meeple_action.meeple_type,
@@ -48,7 +52,7 @@ class StateUpdater:
             if meeple_action.remove:
                 points = PointsCollector.chapel_or_flowers_points(game_state=game_state,
                                                                   coordinate=meeple_action.coordinate_with_side.coordinate)
-                game_state.scores[game_state.current_player] += points
+                PointsCollector.award_points(game_state, game_state.current_player, points, "monasteries", statistics)
             game_state.abbots[game_state.current_player] += 1 if meeple_action.remove else -1
         elif meeple_action.meeple_type == MeepleType.BIG or meeple_action.meeple_type == MeepleType.BIG_FARMER:
             game_state.big_meeples[game_state.current_player] += 1 if meeple_action.remove else -1
@@ -56,14 +60,17 @@ class StateUpdater:
         return game_state
 
     @staticmethod
-    def remove_meeples_and_update_score(game_state: CarcassonneGameState) -> CarcassonneGameState:
+    def remove_meeples_and_update_score(game_state: CarcassonneGameState, *,
+                                        statistics: GameStatistics | None = None) -> CarcassonneGameState:
         if game_state.last_tile_action is not None and game_state.last_tile_action.tile is not None:
             PointsCollector.remove_meeples_and_collect_points(game_state=game_state,
-                                                              coordinate=game_state.last_tile_action.coordinate)
+                                                              coordinate=game_state.last_tile_action.coordinate,
+                                                              statistics=statistics)
         return game_state
 
     @classmethod
-    def apply_action(cls, game_state: CarcassonneGameState, action: Action) -> CarcassonneGameState:
+    def apply_action(cls, game_state: CarcassonneGameState, action: Action, *,
+                     statistics: GameStatistics | None = None) -> CarcassonneGameState:
         # Optimization here: board is not deep copied. Only the modified row is copied.
         new_game_state: CarcassonneGameState = game_state.simple_copy()
 
@@ -73,7 +80,7 @@ class StateUpdater:
             new_game_state.board[action.coordinate.row] = new_game_state.board[action.coordinate.row][:]
             cls.play_tile(game_state=new_game_state, tile_action=action)
         elif isinstance(action, MeepleAction):
-            cls.play_meeple(game_state=new_game_state, meeple_action=action)
+            cls.play_meeple(game_state=new_game_state, meeple_action=action, statistics=statistics)
         elif isinstance(action, PassAction):
             if game_state.phase == GamePhase.TILES:
                 # The active tile was visible to both players before it was discarded.
@@ -85,11 +92,11 @@ class StateUpdater:
                     cls.next_player(game_state=new_game_state)
 
         if game_state.phase == GamePhase.MEEPLES:
-            cls.remove_meeples_and_update_score(game_state=new_game_state)
+            cls.remove_meeples_and_update_score(game_state=new_game_state, statistics=statistics)
             new_game_state.draw_tile(new_game_state.current_player)
             cls.next_player(game_state=new_game_state)
 
         if new_game_state.is_terminated():
-            PointsCollector.count_final_scores(game_state=new_game_state)
+            PointsCollector.count_final_scores(game_state=new_game_state, statistics=statistics)
 
         return new_game_state

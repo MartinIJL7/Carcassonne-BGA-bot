@@ -23,13 +23,17 @@ class TestRunner(unittest.TestCase):
         position = encode_position(game.get_observation(0), actions)
         example = TrainingExample(position, {actions[0]: 1.0}, Outcome.LOSS)
         starts = []
+        summary = tuple({"player": player, "rank": rank, "score": 0,
+                         "points": {"roads": 0, "cities": 0, "monasteries": 0, "fields": 0},
+                         "meeples_placed": 0, "remaining_meeples": 7}
+                        for player, rank in enumerate((2, 1)))
 
         def tiny_iteration(model, *, seed, search_config, games, batch_size, updates):
             starts.append((seed, int(model.network.optimizer.iterations)))
             metrics = tuple(model.train_batch([example]) for _ in range(updates))
             move = {"number": 1, "player": 0, "phase": "tiles", "action": action_to_json(actions[0]),
                     "scores": (0, 0)}
-            played = SelfPlayGame((0, 0), 0, 1, (example,), (move,))
+            played = SelfPlayGame((0, 0), 0, 1, (example,), (move,), summary)
             return IterationResult((played,) * games, metrics, tuple(seed + n for n in range(1, games + 1)))
 
         def interrupted_save(model, path):
@@ -76,6 +80,7 @@ class TestRunner(unittest.TestCase):
                     replay = json.loads(second.with_name(game["replay"]).read_text(encoding="utf-8"))
                     self.assertEqual(replay["seed"], game["seed"])
                     self.assertEqual(replay["moves"][0]["action"], action_to_json(actions[0]))
+                    self.assertEqual(replay["summary"], list(summary))
 
                 second.write_bytes(b"corrupt completed checkpoint")
                 with self.assertRaisesRegex(ValueError, "Cannot load checkpoint.*iteration-000002"):

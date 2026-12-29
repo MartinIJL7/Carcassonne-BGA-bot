@@ -93,6 +93,8 @@ The defaults are one self-play game and one update on eight positions per iterat
 
 Each completed iteration also saves one move log per self-play game, beginning with `game-000001.json`. Find the filename in the game's `replay` field in `report.json`. The log lists every decision in order, including tile placements, meeple placements and passes, and discarded tiles. Each entry gives the player, phase, action, and both scores after that action. Tile coordinates are `[row, column]` with the starting tile at `[71, 71]` and rotations in clockwise quarter turns. To replay a log in Python, construct `CarcassonneGame(seed=log["seed"])` and call `game.step(move["player"], action_from_json(move["action"]))` for each entry in `log["moves"]`. Import `action_from_json` from `carcassonne.carcassonne_game_state`.
 
+The log's `summary` gives each player's rank, final score, points from roads, cities, monasteries, and fields, and number of meeples placed. `remaining_meeples` counts the meeples in reserve when the last turn ends, before final scoring returns pieces from the board.
+
 Press Ctrl+C to stop. `resume` loads the last complete checkpoint and repeats any unfinished iteration with the same seeds. Completed checkpoints stay available for comparison. Give `start` a new directory each time. Use `resume` with the existing directory to keep its weights, optimizer state, and settings.
 
 ## Compare checkpoints

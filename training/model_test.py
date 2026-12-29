@@ -152,6 +152,9 @@ class TestPolicyValueModel(unittest.TestCase):
         result = play_self_game(game, PassMeeples(), search_rng=Random(1), move_rng=Random(2))
         self.assertEqual(result.scores, (0, 0))
         self.assertEqual(result.winner, 1)
+        self.assertEqual([row["rank"] for row in result.summary], [2, 1])
+        self.assertEqual([row["meeples_placed"] for row in result.summary], [0, 0])
+        self.assertEqual([row["remaining_meeples"] for row in result.summary], [7, 7])
         self.assertEqual([example.outcome for example in result.examples],
                          [Outcome.LOSS, Outcome.LOSS, Outcome.LOSS, Outcome.WIN, Outcome.WIN])
         self.assertEqual([example.position.game[-1] for example in result.examples], [0, 0, 0, 1, 1])

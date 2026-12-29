@@ -3,6 +3,7 @@ from collections import Counter
 
 from ..carcassonne_game import CarcassonneGame
 from ..carcassonne_game_state import CarcassonneGameState, action_from_json, action_to_json
+from ..game_statistics import GameStatistics
 from ..objects.actions.meeple_action import MeepleAction
 from ..objects.actions.pass_action import PassAction
 from ..objects.actions.tile_action import TileAction
@@ -161,9 +162,11 @@ class TestBaseGame(unittest.TestCase):
             [MeeplePosition(MeepleType.NORMAL, CoordinateWithSide(neighbor, Side.BOTTOM))],
         ]
 
-        PointsCollector.remove_meeples_and_collect_points(state, neighbor)
+        statistics = GameStatistics(state.players)
+        PointsCollector.remove_meeples_and_collect_points(state, neighbor, statistics=statistics)
 
         self.assertEqual(state.scores, [4, 4])
+        self.assertEqual([points["cities"] for points in statistics.points], [4, 4])
         self.assertEqual(state.meeples, [7, 7])
 
     def test_tile_east_of_monastery_completes_it(self):
@@ -179,9 +182,11 @@ class TestBaseGame(unittest.TestCase):
             MeeplePosition(MeepleType.NORMAL, CoordinateWithSide(monastery, Side.CENTER))
         )
 
-        PointsCollector.remove_meeples_and_collect_points(state, last_tile)
+        statistics = GameStatistics(state.players)
+        PointsCollector.remove_meeples_and_collect_points(state, last_tile, statistics=statistics)
 
         self.assertEqual(state.scores, [0, 9])
+        self.assertEqual([points["monasteries"] for points in statistics.points], [0, 9])
         self.assertEqual(state.meeples, [7, 7])
 
     def test_farmer_scores_a_completed_city_at_game_end(self):
@@ -220,7 +225,12 @@ class TestBaseGame(unittest.TestCase):
 
         farmer = MeepleAction(MeepleType.FARMER, CoordinateWithSide(neighbor, Side.BOTTOM_RIGHT))
         self.assertIn(farmer, game.get_possible_actions())
-        game.step(0, farmer)
+        statistics = GameStatistics(state.players)
+        game.step(0, farmer, statistics=statistics)
 
         self.assertTrue(game.is_finished())
         self.assertEqual(game.state.scores, [3, 3])
+        self.assertEqual([points["fields"] for points in statistics.points], [3, 3])
+        self.assertEqual(statistics.meeples_placed, [1, 0])
+        self.assertEqual(statistics.remaining_meeples, (6, 6))
+        self.assertEqual(game.state.meeples, [7, 7])
