@@ -17,6 +17,7 @@ import keras
 
 from .evaluation import evaluate
 from .model import PolicyValueModel
+from .progress import TrainingProgress
 from .search import SearchConfig
 from .self_play import run_iteration
 
@@ -142,12 +143,13 @@ def _load_config(run_dir: Path) -> RunConfig:
         raise ValueError(f"Invalid training settings in {path}: {error}") from error
 
 
-def _train_iteration(model: PolicyValueModel, config: RunConfig, iteration: int) -> tuple[dict, dict[str, dict]]:
+def _train_iteration(model: PolicyValueModel, config: RunConfig, iteration: int,
+                     progress: TrainingProgress) -> tuple[dict, dict[str, dict]]:
     seed = Random(f"training:{config.seed}:{iteration}").getrandbits(64)
     keras.utils.set_random_seed(seed % 2**32)
     started = perf_counter()
     result = run_iteration(model, seed=seed, search_config=config.search, games=config.games,
-                           batch_size=config.batch_size, updates=config.updates)
+                           batch_size=config.batch_size, updates=config.updates, progress=progress)
     steps = int(model.network.optimizer.iterations)
     if steps != iteration * config.updates:
         raise RuntimeError(f"Unexpected optimizer step count after iteration {iteration}: {steps}.")
@@ -196,11 +198,12 @@ def resume_run(run_dir: Path, target_iterations: int) -> Path:
         if int(model.network.optimizer.iterations) != expected:
             raise ValueError(f"Checkpoint optimizer disagrees with the report in {previous}.")
         for iteration in range(latest + 1, target_iterations + 1):
-            print(f"Training iteration {iteration}/{target_iterations} with {config.games} self-play game(s).", flush=True)
-            report, replays = _train_iteration(model, config, iteration)
-            _save_checkpoint(run_dir, iteration, model, report, replays)
-            previous = _iteration_dir(run_dir, iteration)
-            print(f"Saved {previous} after {report['elapsed_seconds']:.1f}s.", flush=True)
+            with TrainingProgress(iteration, target_iterations, config.games, config.updates) as progress:
+                report, replays = _train_iteration(model, config, iteration, progress)
+                progress.saving()
+                _save_checkpoint(run_dir, iteration, model, report, replays)
+                previous = _iteration_dir(run_dir, iteration)
+                progress.complete(f"Saved {previous} after {report['elapsed_seconds']:.1f}s.")
         return previous / "model.keras"
 
 

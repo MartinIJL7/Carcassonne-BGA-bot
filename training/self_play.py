@@ -2,7 +2,9 @@
 
 import argparse
 import json
+from collections.abc import Callable
 from dataclasses import asdict, dataclass
+from functools import partial
 from pathlib import Path
 from random import Random
 
@@ -13,9 +15,12 @@ from carcassonne.carcassonne_game import CarcassonneGame
 from carcassonne.carcassonne_game_state import action_to_json
 from carcassonne.game_statistics import GameStatistics
 from carcassonne.objects.actions.action import Action
+from carcassonne.objects.actions.tile_action import TileAction
+from carcassonne.objects.game_phase import GamePhase
 
 from .encoding import EncodedPosition, encode_position
 from .model import Outcome, PolicyValueModel, TrainingExample
+from .progress import TrainingProgress
 from .search import MonteCarloSearch, SearchConfig
 
 
@@ -41,10 +46,16 @@ class IterationResult:
 
 
 def play_self_game(game: CarcassonneGame, search: MonteCarloSearch, *,
-                   search_rng: Random, move_rng: Random) -> SelfPlayGame:
+                   search_rng: Random, move_rng: Random,
+                   on_progress: Callable[[int, int], None] | None = None) -> SelfPlayGame:
     examples: list[tuple[int, EncodedPosition, dict[Action, float]]] = []
     moves: list[dict] = []
     statistics = GameStatistics(game.state.players)
+    if on_progress is not None:
+        total_tiles = len(game.state.deck) + sum(tile is not None for tile in game.state.held_tiles)
+        total_tiles += int(game.state.phase == GamePhase.MEEPLES)
+        resolved = 0
+        on_progress(resolved, total_tiles)
     while not game.is_finished():
         player = game.get_current_player()
         observation = game.get_observation(player)
@@ -58,6 +69,10 @@ def play_self_game(game: CarcassonneGame, search: MonteCarloSearch, *,
         if len(game.state.discarded_tiles) > len(observation["discarded_tiles"]):
             move["discarded_tile"] = game.state.discarded_tiles[-1]
         moves.append(move)
+        # A placement finishes after the meeple choice. Discards also resolve a tile.
+        if on_progress is not None and not isinstance(selected, TileAction):
+            resolved += 1
+            on_progress(resolved, total_tiles)
 
     scores = tuple(game.state.scores)
     first_player = game.state.first_player
@@ -71,7 +86,8 @@ def play_self_game(game: CarcassonneGame, search: MonteCarloSearch, *,
 
 
 def run_iteration(model: PolicyValueModel, *, seed: int, search_config: SearchConfig = SearchConfig(),
-                  games: int = 1, batch_size: int = 8, updates: int = 1) -> IterationResult:
+                  games: int = 1, batch_size: int = 8, updates: int = 1,
+                  progress: TrainingProgress | None = None) -> IterationResult:
     """Freeze one model during collection, then train on the positions from this iteration."""
     if min(games, batch_size, updates) < 1:
         raise ValueError("Games, batch size, and updates must all be positive.")
@@ -81,12 +97,20 @@ def run_iteration(model: PolicyValueModel, *, seed: int, search_config: SearchCo
     trained_model = model if int(model.network.optimizer.iterations) > 0 else None
     search = MonteCarloSearch(search_config, model=trained_model)
     game_seeds = tuple(game_rng.getrandbits(64) for _ in range(games))
-    played = tuple(play_self_game(CarcassonneGame(seed=game_seed), search,
-                                 search_rng=search_rng, move_rng=move_rng) for game_seed in game_seeds)
+    played = []
+    for number, game_seed in enumerate(game_seeds, start=1):
+        on_progress = partial(progress.game, number) if progress is not None else None
+        played.append(play_self_game(CarcassonneGame(seed=game_seed), search, search_rng=search_rng,
+                                     move_rng=move_rng, on_progress=on_progress))
     examples = [example for game in played for example in game.examples]
-    metrics = tuple(model.train_batch(batch_rng.sample(examples, min(batch_size, len(examples))))
-                    for _ in range(updates))
-    return IterationResult(played, metrics, game_seeds)
+    metrics = []
+    if progress is not None:
+        progress.update(0)
+    for update in range(1, updates + 1):
+        metrics.append(model.train_batch(batch_rng.sample(examples, min(batch_size, len(examples)))))
+        if progress is not None:
+            progress.update(update)
+    return IterationResult(tuple(played), tuple(metrics), game_seeds)
 
 
 def run_smoke(seed: int, output_dir: Path) -> dict:

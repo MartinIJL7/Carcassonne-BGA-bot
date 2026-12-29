@@ -149,7 +149,10 @@ class TestPolicyValueModel(unittest.TestCase):
         game.state.deck = [base_tiles["chapel"]]
         replayed = CarcassonneGame(seed=7)
         replayed.state = CarcassonneGameState.from_json(game.state.to_json())
-        result = play_self_game(game, PassMeeples(), search_rng=Random(1), move_rng=Random(2))
+        progress = []
+        result = play_self_game(game, PassMeeples(), search_rng=Random(1), move_rng=Random(2),
+                                on_progress=lambda resolved, total: progress.append((resolved, total)))
+        self.assertEqual(progress, [(0, 3), (1, 3), (2, 3), (3, 3)])
         self.assertEqual(result.scores, (0, 0))
         self.assertEqual(result.winner, 1)
         self.assertEqual([row["rank"] for row in result.summary], [2, 1])

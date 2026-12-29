@@ -1,5 +1,6 @@
 import json
 import unittest
+from io import StringIO
 from pathlib import Path
 from random import Random
 from tempfile import TemporaryDirectory
@@ -12,6 +13,7 @@ from carcassonne.tile_sets.base_deck import base_tiles
 from . import evaluation, runner
 from .encoding import encode_position
 from .model import Outcome, PolicyValueModel, TrainingExample, build_model
+from .progress import TrainingProgress
 from .search import SearchConfig, SearchResult
 from .self_play import IterationResult, SelfPlayGame
 
@@ -28,7 +30,7 @@ class TestRunner(unittest.TestCase):
                          "meeples_placed": 0, "remaining_meeples": 7}
                         for player, rank in enumerate((2, 1)))
 
-        def tiny_iteration(model, *, seed, search_config, games, batch_size, updates):
+        def tiny_iteration(model, *, seed, search_config, games, batch_size, updates, progress):
             starts.append((seed, int(model.network.optimizer.iterations)))
             metrics = tuple(model.train_batch([example]) for _ in range(updates))
             move = {"number": 1, "player": 0, "phase": "tiles", "action": action_to_json(actions[0]),
@@ -85,6 +87,25 @@ class TestRunner(unittest.TestCase):
                 second.write_bytes(b"corrupt completed checkpoint")
                 with self.assertRaisesRegex(ValueError, "Cannot load checkpoint.*iteration-000002"):
                     runner.resume_run(run, target_iterations=3)
+
+
+class TestTrainingProgress(unittest.TestCase):
+    def test_resumed_progress_reaches_completion_after_saving(self):
+        terminal = StringIO()
+        with patch.object(terminal, "isatty", return_value=True):
+            with TrainingProgress(2, 2, 2, 1, stream=terminal) as progress:
+                progress.game(1, 0, 71)
+                progress.game(2, 21, 71)
+                progress.game(2, 71, 71)
+                progress.update(1)
+                progress.saving()
+                self.assertNotIn("Overall 100%", terminal.getvalue())
+                progress.complete("Saved checkpoint")
+
+        output = terminal.getvalue()
+        self.assertIn("\rIteration 2/2 | Game 1/2 [----------] 0% | Overall 50%", output)
+        self.assertIn("Game 2/2 [##--------] 29%", output)
+        self.assertTrue(output.rstrip().endswith("Saved checkpoint | Overall 100%"))
 
 
 class TestEvaluation(unittest.TestCase):
