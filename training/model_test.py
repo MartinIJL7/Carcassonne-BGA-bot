@@ -7,6 +7,7 @@ import keras
 import numpy as np
 
 from carcassonne.carcassonne_game import CarcassonneGame
+from carcassonne.carcassonne_game_state import CarcassonneGameState, action_from_json
 from carcassonne.objects.actions.meeple_action import MeepleAction
 from carcassonne.objects.actions.pass_action import PassAction
 from carcassonne.objects.actions.tile_action import TileAction
@@ -142,14 +143,25 @@ class TestPolicyValueModel(unittest.TestCase):
                 return SearchResult(dict.fromkeys(actions, 0), {action: float(action == selected) for action in actions})
 
         game = CarcassonneGame(seed=7)
-        game.state.held_tiles = [base_tiles["chapel"], base_tiles["chapel"]]
-        game.state.deck = []
+        start = game.state.starting_position
+        game.state.board[start.row][start.column] = base_tiles["chapel"]
+        game.state.held_tiles = [base_tiles["full_city_with_shield"], base_tiles["chapel"]]
+        game.state.deck = [base_tiles["chapel"]]
+        replayed = CarcassonneGame(seed=7)
+        replayed.state = CarcassonneGameState.from_json(game.state.to_json())
         result = play_self_game(game, PassMeeples(), search_rng=Random(1), move_rng=Random(2))
         self.assertEqual(result.scores, (0, 0))
         self.assertEqual(result.winner, 1)
         self.assertEqual([example.outcome for example in result.examples],
-                         [Outcome.LOSS, Outcome.LOSS, Outcome.WIN, Outcome.WIN])
-        self.assertEqual([example.position.game[-1] for example in result.examples], [0, 0, 1, 1])
+                         [Outcome.LOSS, Outcome.LOSS, Outcome.LOSS, Outcome.WIN, Outcome.WIN])
+        self.assertEqual([example.position.game[-1] for example in result.examples], [0, 0, 0, 1, 1])
+        self.assertEqual([move["phase"] for move in result.moves], ["tiles", "tiles", "meeples", "tiles", "meeples"])
+        self.assertEqual(result.moves[0]["discarded_tile"], "full_city_with_shield")
+        self.assertNotIn("discarded_tile", result.moves[2])
+        for move in result.moves:
+            replayed.step(move["player"], action_from_json(move["action"]))
+            self.assertEqual(tuple(replayed.state.scores), move["scores"])
+        self.assertEqual(replayed.state.to_json(), game.state.to_json())
 
     def test_model_guided_search_can_evaluate_both_seats(self):
         class ObservedEvaluator:

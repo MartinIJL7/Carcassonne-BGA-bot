@@ -6,6 +6,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from carcassonne.carcassonne_game import CarcassonneGame
+from carcassonne.carcassonne_game_state import action_to_json
 from carcassonne.tile_sets.base_deck import base_tiles
 
 from . import evaluation, runner
@@ -26,7 +27,10 @@ class TestRunner(unittest.TestCase):
         def tiny_iteration(model, *, seed, search_config, games, batch_size, updates):
             starts.append((seed, int(model.network.optimizer.iterations)))
             metrics = tuple(model.train_batch([example]) for _ in range(updates))
-            return IterationResult((SelfPlayGame((0, 0), 0, 1, (example,)),), metrics, (seed + 1,))
+            move = {"number": 1, "player": 0, "phase": "tiles", "action": action_to_json(actions[0]),
+                    "scores": (0, 0)}
+            played = SelfPlayGame((0, 0), 0, 1, (example,), (move,))
+            return IterationResult((played,) * games, metrics, tuple(seed + n for n in range(1, games + 1)))
 
         def interrupted_save(model, path):
             path.write_bytes(b"incomplete checkpoint")
@@ -34,7 +38,7 @@ class TestRunner(unittest.TestCase):
 
         with TemporaryDirectory(dir=Path(__file__).parent) as temp:
             run = Path(temp) / "run"
-            config = runner.RunConfig(seed=13, search=SearchConfig(simulations=1, max_depth=1))
+            config = runner.RunConfig(seed=13, games=2, search=SearchConfig(simulations=1, max_depth=1))
             with patch.object(runner, "run_iteration", side_effect=tiny_iteration):
                 with patch.object(runner, "PolicyValueModel", wraps=PolicyValueModel) as model_type:
                     model_type.side_effect = lambda: PolicyValueModel(build_model(channels=8, blocks=1))
@@ -67,6 +71,11 @@ class TestRunner(unittest.TestCase):
                 report = json.loads(second.with_name("report.json").read_text(encoding="utf-8"))
                 self.assertEqual(report["optimizer_iterations"], 2)
                 self.assertEqual(report["games"][0]["seed"], starts[-1][0] + 1)
+                self.assertEqual([game["replay"] for game in report["games"]], ["game-000001.json", "game-000002.json"])
+                for game in report["games"]:
+                    replay = json.loads(second.with_name(game["replay"]).read_text(encoding="utf-8"))
+                    self.assertEqual(replay["seed"], game["seed"])
+                    self.assertEqual(replay["moves"][0]["action"], action_to_json(actions[0]))
 
                 second.write_bytes(b"corrupt completed checkpoint")
                 with self.assertRaisesRegex(ValueError, "Cannot load checkpoint.*iteration-000002"):

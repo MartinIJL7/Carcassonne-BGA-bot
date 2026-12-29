@@ -10,6 +10,7 @@ import keras
 import numpy as np
 
 from carcassonne.carcassonne_game import CarcassonneGame
+from carcassonne.carcassonne_game_state import action_to_json
 from carcassonne.objects.actions.action import Action
 
 from .encoding import EncodedPosition, encode_position
@@ -23,6 +24,11 @@ class SelfPlayGame:
     first_player: int
     winner: int
     examples: tuple[TrainingExample, ...]
+    moves: tuple[dict, ...]
+
+    def replay(self, seed: int) -> dict:
+        return {"format_version": 1, "seed": seed, "first_player": self.first_player,
+                "scores": self.scores, "winner": self.winner, "moves": self.moves}
 
 
 @dataclass(frozen=True)
@@ -35,6 +41,7 @@ class IterationResult:
 def play_self_game(game: CarcassonneGame, search: MonteCarloSearch, *,
                    search_rng: Random, move_rng: Random) -> SelfPlayGame:
     examples: list[tuple[int, EncodedPosition, dict[Action, float]]] = []
+    moves: list[dict] = []
     while not game.is_finished():
         player = game.get_current_player()
         observation = game.get_observation(player)
@@ -43,13 +50,19 @@ def play_self_game(game: CarcassonneGame, search: MonteCarloSearch, *,
         examples.append((player, encode_position(observation, actions), result.policy))
         selected = move_rng.choices(actions, weights=[result.policy[action] for action in actions])[0]
         game.step(player, selected)
+        move = {"number": len(moves) + 1, "player": player, "phase": observation["phase"],
+                "action": action_to_json(selected), "scores": tuple(game.state.scores)}
+        if len(game.state.discarded_tiles) > len(observation["discarded_tiles"]):
+            move["discarded_tile"] = game.state.discarded_tiles[-1]
+        moves.append(move)
 
     scores = tuple(game.state.scores)
     first_player = game.state.first_player
-    return SelfPlayGame(scores, first_player, game.get_winner(), tuple(
+    training_examples = tuple(
         TrainingExample(position, policy, Outcome.from_scores(scores, player, first_player=first_player))
         for player, position, policy in examples
-    ))
+    )
+    return SelfPlayGame(scores, first_player, game.get_winner(), training_examples, tuple(moves))
 
 
 def run_iteration(model: PolicyValueModel, *, seed: int, search_config: SearchConfig = SearchConfig(),
@@ -95,9 +108,12 @@ def run_smoke(seed: int, output_dir: Path) -> dict:
     updates = int(restored.network.optimizer.iterations)
     if updates != 1:
         raise RuntimeError(f"Expected one optimizer update, found {updates}.")
+    replay_path = output_dir / "game-000001.json"
+    replay_path.write_text(json.dumps(game.replay(result.game_seeds[0]), indent=2) + "\n", encoding="utf-8")
     report = {"seed": seed, "search": asdict(config), "scores": game.scores, "winner": game.winner,
               "first_player": game.first_player, "examples": len(game.examples), "batch_size": 8,
-              "updates": updates, "metrics": result.metrics[0], "checkpoint": checkpoint.name}
+              "updates": updates, "metrics": result.metrics[0], "checkpoint": checkpoint.name,
+              "replay": replay_path.name}
     (output_dir / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     return report
 
@@ -106,7 +122,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--smoke", action="store_true", help="Run exactly one game and one weight update.")
     parser.add_argument("--seed", type=int, default=7)
-    parser.add_argument("--output-dir", type=Path, help="New directory for the checkpoint and report.")
+    parser.add_argument("--output-dir", type=Path, help="New directory for the checkpoint, report, and replay.")
     args = parser.parse_args()
     if not args.smoke:
         parser.print_help()

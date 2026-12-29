@@ -76,6 +76,7 @@ prediction = model.predict(position)
 ```
 
 The command plays one game with two simulations per decision and up to 12 decisions per simulation. It fits one batch of eight positions, then saves and reloads a checkpoint in `runs/smoke-7/`. Choose a new directory with `--output-dir` to repeat the run. `report.json` records the seed, search settings, final score, winner, and training loss.
+`game-000001.json` contains the move log for the smoke game.
 
 `MonteCarloSearch.search()` takes the acting player's observation and the legal action list. It samples hidden hands and draws from the unseen inventory, and each simulated opponent responds using their own legal view. `run_iteration()` collects games at fixed weights and trains on the visit probabilities and BGA-resolved final results. The first iteration uses uniform move preferences and bounded rollouts. Later iterations can guide the search with the learned policy and value.
 
@@ -89,6 +90,8 @@ Start a new run, then resume it to a new **total** iteration count.
 ```
 
 The defaults are one self-play game and one update on eight positions per iteration, with two search simulations and a depth of 12. Set `--games`, `--updates`, `--batch-size`, `--simulations`, `--max-depth`, and `--exploration` when starting a run. `run.json` saves those settings. Each numbered iteration directory holds the `.keras` checkpoint and `report.json` with game seeds, scores, losses, optimizer steps, and elapsed time. The checkpoint at `iteration-000000` contains the starting weights.
+
+Each completed iteration also saves one move log per self-play game, beginning with `game-000001.json`. Find the filename in the game's `replay` field in `report.json`. The log lists every decision in order, including tile placements, meeple placements and passes, and discarded tiles. Each entry gives the player, phase, action, and both scores after that action. Tile coordinates are `[row, column]` with the starting tile at `[71, 71]` and rotations in clockwise quarter turns. To replay a log in Python, construct `CarcassonneGame(seed=log["seed"])` and call `game.step(move["player"], action_from_json(move["action"]))` for each entry in `log["moves"]`. Import `action_from_json` from `carcassonne.carcassonne_game_state`.
 
 Press Ctrl+C to stop. `resume` loads the last complete checkpoint and repeats any unfinished iteration with the same seeds. Completed checkpoints stay available for comparison. Give `start` a new directory each time. Use `resume` with the existing directory to keep its weights, optimizer state, and settings.
 

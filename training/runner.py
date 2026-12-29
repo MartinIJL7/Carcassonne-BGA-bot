@@ -63,7 +63,7 @@ def _read_json(path: Path) -> dict:
 
 @contextmanager
 def _publish_directory(target: Path):
-    """Publish the checkpoint and its report together using a same-filesystem rename."""
+    """Publish the checkpoint, report, and replays together using a same-filesystem rename."""
     if target.exists():
         raise FileExistsError(f"Directory already exists: {target}")
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -111,12 +111,16 @@ def _latest_iteration(run_dir: Path) -> int:
     return numbers[-1]
 
 
-def _save_checkpoint(run_dir: Path, iteration: int, model: PolicyValueModel, report: dict) -> None:
+def _save_checkpoint(run_dir: Path, iteration: int, model: PolicyValueModel, report: dict,
+                     replays: dict[str, dict] | None = None) -> None:
     with _publish_directory(_iteration_dir(run_dir, iteration)) as staged:
         checkpoint = staged / "model.keras"
         model.save(checkpoint)
         with checkpoint.open("r+b") as file:
             os.fsync(file.fileno())
+        if replays:
+            for name, replay in replays.items():
+                _write_json(staged / name, replay)
         _write_json(staged / "report.json", report)
 
 
@@ -138,7 +142,7 @@ def _load_config(run_dir: Path) -> RunConfig:
         raise ValueError(f"Invalid training settings in {path}: {error}") from error
 
 
-def _train_iteration(model: PolicyValueModel, config: RunConfig, iteration: int) -> dict:
+def _train_iteration(model: PolicyValueModel, config: RunConfig, iteration: int) -> tuple[dict, dict[str, dict]]:
     seed = Random(f"training:{config.seed}:{iteration}").getrandbits(64)
     keras.utils.set_random_seed(seed % 2**32)
     started = perf_counter()
@@ -149,11 +153,16 @@ def _train_iteration(model: PolicyValueModel, config: RunConfig, iteration: int)
         raise RuntimeError(f"Unexpected optimizer step count after iteration {iteration}: {steps}.")
     if not all(isfinite(value) for metrics in result.metrics for value in metrics.values()):
         raise RuntimeError(f"Iteration {iteration} has a non-finite training loss.")
-    games = [{"seed": deal_seed, "scores": game.scores, "winner": game.winner,
-              "first_player": game.first_player, "examples": len(game.examples)}
-             for deal_seed, game in zip(result.game_seeds, result.games, strict=True)]
-    return {"iteration": iteration, "seed": seed, "optimizer_iterations": steps,
-            "games": games, "metrics": result.metrics, "elapsed_seconds": perf_counter() - started}
+    games = []
+    replays = {}
+    for number, (deal_seed, game) in enumerate(zip(result.game_seeds, result.games, strict=True), start=1):
+        name = f"game-{number:06d}.json"
+        replays[name] = game.replay(deal_seed)
+        games.append({"seed": deal_seed, "scores": game.scores, "winner": game.winner,
+                      "first_player": game.first_player, "examples": len(game.examples), "replay": name})
+    report = {"iteration": iteration, "seed": seed, "optimizer_iterations": steps,
+              "games": games, "metrics": result.metrics, "elapsed_seconds": perf_counter() - started}
+    return report, replays
 
 
 def _require_target(target_iterations: int) -> None:
@@ -188,8 +197,8 @@ def resume_run(run_dir: Path, target_iterations: int) -> Path:
             raise ValueError(f"Checkpoint optimizer disagrees with the report in {previous}.")
         for iteration in range(latest + 1, target_iterations + 1):
             print(f"Training iteration {iteration}/{target_iterations} with {config.games} self-play game(s).", flush=True)
-            report = _train_iteration(model, config, iteration)
-            _save_checkpoint(run_dir, iteration, model, report)
+            report, replays = _train_iteration(model, config, iteration)
+            _save_checkpoint(run_dir, iteration, model, report, replays)
             previous = _iteration_dir(run_dir, iteration)
             print(f"Saved {previous} after {report['elapsed_seconds']:.1f}s.", flush=True)
         return previous / "model.keras"
