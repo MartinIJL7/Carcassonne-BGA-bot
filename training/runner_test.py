@@ -117,14 +117,15 @@ class TestTrainingProgress(unittest.TestCase):
                 progress.game(1, 0, 71)
                 progress.game(2, 21, 71)
                 progress.game(2, 71, 71)
+                self.assertNotIn("\n", terminal.getvalue())
                 progress.update(1)
                 progress.saving()
                 self.assertNotIn("Overall 100%", terminal.getvalue())
                 progress.complete("Saved checkpoint")
 
         output = terminal.getvalue()
-        self.assertIn("\rIteration 2/2 | Game 1/2 [----------] 0% | Overall 50%", output)
-        self.assertIn("Game 2/2 [##--------] 29%", output)
+        self.assertIn("\rIteration 2/2 | Games 0/2 complete, 1 active [----------] 0% | Overall 50%", output)
+        self.assertIn("Games 0/2 complete, 2 active [#---------] 14%", output)
         self.assertTrue(output.rstrip().endswith("Saved checkpoint | Overall 100%"))
 
 

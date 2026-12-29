@@ -19,6 +19,9 @@ class TrainingProgress:
         self.updates = updates
         self.game_units = games * TILES_PER_GAME
         self.resolved_by_game = [0.0] * games
+        self.started_games = set()
+        self.finished_games = set()
+        self.last_game_milestone = -1
         self.iteration_units = self.game_units + updates + 1  # Include saving the checkpoint.
         self.stream = sys.stdout if stream is None else stream
         self.interactive = self.stream.isatty()
@@ -43,14 +46,21 @@ class TrainingProgress:
             print(line, file=self.stream, flush=True)
 
     def game(self, number: int, resolved: int, total_tiles: int) -> None:
-        percent = 100 * resolved // total_tiles
-        filled = BAR_WIDTH * resolved // total_tiles
-        bar = "#" * filled + "-" * (BAR_WIDTH - filled)
+        self.started_games.add(number)
+        if resolved == total_tiles:
+            self.finished_games.add(number)
         self.resolved_by_game[number - 1] = resolved * TILES_PER_GAME / total_tiles
         units = sum(self.resolved_by_game)
-        milestone = resolved == 0 or 4 * resolved // total_tiles > 4 * (resolved - 1) // total_tiles
-        self._show(f"Game {number}/{self.games} [{bar}] {percent}%", units,
-                   milestone=milestone, finish=resolved == total_tiles)
+        percent = int(100 * units / self.game_units)
+        filled = int(BAR_WIDTH * units / self.game_units)
+        bar = "#" * filled + "-" * (BAR_WIDTH - filled)
+        milestone = min(4, int(4 * units / self.game_units))
+        show_milestone = milestone > self.last_game_milestone
+        if show_milestone:
+            self.last_game_milestone = milestone
+        active = len(self.started_games) - len(self.finished_games)
+        self._show(f"Games {len(self.finished_games)}/{self.games} complete, {active} active "
+                   f"[{bar}] {percent}%", units, milestone=show_milestone)
 
     def update(self, completed: int) -> None:
         self._show(f"Weight updates {completed}/{self.updates}", self.game_units + completed,
