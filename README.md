@@ -1,0 +1,121 @@
+# Carcassonne BGA Bot
+
+A two-player Carcassonne bot for the standard 72-tile base game with farmers. The engine follows Board Game Arena's tile visibility, drawing rules, and final-score tie-break.
+
+## Project status
+
+- Rules engine, BGA replay recorder and verifier, and an automated test suite.
+- Board analysis with tile counts, draw odds, field control, end-game scores, and placement previews based on the player's visible information.
+- TensorFlow/Keras policy and value model, Monte Carlo search, and resumable self-play training with checkpoint evaluation.
+
+Planned work includes longer training runs, a local play UI, and Board Game Arena integration.
+
+## Rules engine
+
+The engine runs two-player base Carcassonne with farmers. One of the 72 base tiles is placed before the first turn. Each player starts with seven playable meeples and one held tile, leaving 69 tiles in the pile. The game uses a board large enough for every possible chain of base tiles.
+
+The workspace uses one Windows x64 Python 3.10.11 virtual environment in `.venv`, backed by the local Python installation in `.python`. The engine uses the standard library.
+
+Run the engine tests from the workspace root in PowerShell using the same interpreter that will run the trainer.
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s .\carcassonne\tests -t . -p '*_test.py'
+```
+
+The entry point is `carcassonne.carcassonne_game.CarcassonneGame`. Use `CarcassonneGame(seed=7)` for a repeatable shuffle, `get_possible_actions()` to enumerate actions, and `step(player, action)` to apply one. A player draws their next tile after resolving their meeple choice and turn scoring. A sole `PassAction` in the tile phase discards an unplaceable tile and draws a replacement for the same player while the pile has tiles. Once the pile is empty, players finish using their held tiles. `is_finished()` identifies the final state, and `state.scores` holds each player's score. `get_winner()` applies BGA's tie-break, which awards equal final scores to the player who started second.
+
+Use `get_observation(player)` for a player view. It includes their `held_tile` during either player's turn, both public hand sizes, the pile size, and the history of visible `discarded_tiles`. `opponent_tile` shows the opponent's held tile while the opponent is on turn and still has the tile in hand. `state.to_json()` is for saving the full engine state and includes both hands and the pile order.
+
+## Board statistics and placement previews
+
+`analyze_position(observation)` uses the same player observation. `inventory.by_type` gives the exact on-board and never-placed counts for every base tile type, along with counts for visible hands, known discards, and available copies. Live counts include hands and the pile. If a discard identity is missing, the analysis reports lower and upper bounds. The next-draw odds use the unseen inventory, including hidden hand slots, assuming an exchangeable shuffle. Longer-range odds assume fixed square neighbors and ordinary turns without replacement draws. A caller can pass a different number of pile draws to `SquareFit.odds_after_draws()` or `TileInventory.availability()`.
+
+`fits` maps empty squares adjacent to the board to fitting types and rotations, copy counts, and draw odds. `fields` identifies every connected field by its tile sections and reports farmers, control, adjacent completed and unfinished cities, potential points, and points awarded. `projected_scores` gives both players' totals if the game ended on this board with the meeples already present.
+
+```python
+from carcassonne.board_analysis import analyze_position
+from carcassonne.carcassonne_game import CarcassonneGame
+
+game = CarcassonneGame(seed=7)
+analysis = analyze_position(game.get_observation(game.get_current_player()))
+preview = analysis.preview(game.get_possible_actions()[0])
+print(analysis.inventory.by_type["straight_road"])
+print(analysis.projected_scores, preview.projected_scores)
+print(preview.meeple_projections)
+```
+
+`preview` uses the observer's visible tile. It exposes the same inventory, fit map, and fields for the staged board. `meeple_projections` gives the end-now scores for every legal meeple choice, including passing. `after_meeple(action)` also exposes the resulting field control and scoring. Previews leave the game untouched and never draw a tile.
+
+## Policy and value model
+
+The TensorFlow/Keras model supports the same two-player, 72-tile base game with farmers. It represents the occupied board and its frontier in a variable-size tensor. It uses the tile inventory, fit and odds maps, field statistics, projected scores, and the changes from each legal placement. It scores the engine's exact legal actions and predicts win or loss from the acting player's perspective. The acting player sees whether they started second for the final-score tie-break. Earlier three-outcome checkpoints need a new model because the inputs and value output changed.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-training.txt
+.\.venv\Scripts\python.exe -m unittest training.model_test
+```
+
+```python
+from carcassonne.carcassonne_game import CarcassonneGame
+from training.encoding import encode_position
+from training.model import PolicyValueModel
+
+game = CarcassonneGame(seed=7)
+model = PolicyValueModel()
+player = game.get_current_player()
+position = encode_position(game.get_observation(player), game.get_possible_actions())
+prediction = model.predict(position)
+```
+
+`prediction.policy` maps engine actions to probabilities. `prediction.outcomes` maps `Outcome` values to probabilities. For training, pass `TrainingExample(position, policy_weights, outcome)` objects to `model.train_batch()`. Use `Outcome.from_scores(final_scores, player, first_player=first_player)` with the player who acted at that example and the game's starting player. The model accepts positions with different board sizes and action counts in the same batch. `model.save("model.keras")` and `PolicyValueModel.load("model.keras")` preserve weights and optimizer state.
+
+## Search and self-play smoke check
+
+```powershell
+.\.venv\Scripts\python.exe -m training.self_play --smoke --seed 7
+```
+
+The command plays one game with two simulations per decision and up to 12 decisions per simulation. It fits one batch of eight positions, then saves and reloads a checkpoint in `runs/smoke-7/`. Choose a new directory with `--output-dir` to repeat the run. `report.json` records the seed, search settings, final score, winner, and training loss.
+
+`MonteCarloSearch.search()` takes the acting player's observation and the legal action list. It samples hidden hands and draws from the unseen inventory, and each simulated opponent responds using their own legal view. `run_iteration()` collects games at fixed weights and trains on the visit probabilities and BGA-resolved final results. The first iteration uses uniform move preferences and bounded rollouts. Later iterations can guide the search with the learned policy and value.
+
+## Start and resume training
+
+Start a new run, then resume it to a new **total** iteration count.
+
+```powershell
+.\.venv\Scripts\python.exe -m training.runner start --run-dir runs\pilot --iterations 1 --seed 7
+.\.venv\Scripts\python.exe -m training.runner resume --run-dir runs\pilot --iterations 2
+```
+
+The defaults are one self-play game and one update on eight positions per iteration, with two search simulations and a depth of 12. Set `--games`, `--updates`, `--batch-size`, `--simulations`, `--max-depth`, and `--exploration` when starting a run. `run.json` saves those settings. Each numbered iteration directory holds the `.keras` checkpoint and `report.json` with game seeds, scores, losses, optimizer steps, and elapsed time. The checkpoint at `iteration-000000` contains the starting weights.
+
+Press Ctrl+C to stop. `resume` loads the last complete checkpoint and repeats any unfinished iteration with the same seeds. Completed checkpoints stay available for comparison. Give `start` a new directory each time. Use `resume` with the existing directory to keep its weights, optimizer state, and settings.
+
+## Compare checkpoints
+
+```powershell
+.\.venv\Scripts\python.exe -m training.runner evaluate --checkpoint runs\pilot\iteration-000002\model.keras --pairs 1 --report runs\pilot\vs-random.json
+.\.venv\Scripts\python.exe -m training.runner evaluate --checkpoint runs\pilot\iteration-000002\model.keras --opponent-checkpoint runs\pilot\iteration-000001\model.keras --pairs 1
+```
+
+The random opponent picks uniformly from the engine's legal actions. `--opponent-checkpoint` uses a saved model instead. Each pair uses the same starting tile shuffle twice and swaps seats. Both checkpoint players use the same search settings, with training exploration disabled. Evaluation derives deals from its own `--seed` and reports the settings, score differences, and win rates for each seat and overall. Use the same evaluation seed, pair count, and search settings to compare checkpoints.
+
+## Record and verify a BGA replay
+
+1. In Chrome, open `chrome://extensions`, enable Developer mode, and use **Load unpacked** to load this workspace's `replay_recorder` folder.
+2. Open an approved two-player base-game replay with farmers in the English BGA interface. Click **Go back to first move** so that only the starting tile is on the board. Open **Carcassonne Replay Recorder** and click **Record replay**.
+3. Keep the replay tab and panel open while the recorder uses BGA’s **Next move** button, the single triangle. If automatic stepping is unavailable, you can use that button yourself. The recorder marks the capture incomplete if it detects skipped moves.
+4. Click **Download JSON** after the final score settles. Run the verifier from this workspace:
+
+```powershell
+.\.venv\Scripts\python.exe -m carcassonne.verify_replay 'C:\Users\you\Downloads\carcassonne-replay-123.json'
+```
+
+For parallel recordings, keep one replay active in each Chrome window. Open the recorder from its toolbar icon in each replay tab. Each panel shows its table number and downloads its own recording.
+
+The export contains the visible board, physical tile IDs and rotations, scores, meeples, discard evidence, and native placement and meeple highlights where the replay exposes them. The verifier reports the first mismatch. Its coverage counts distinguish directly seen meeples, decisions identified by the log, and decisions inferred from the recorded outcome. It checks rotation-specific options only when the page exposes explicit rotation data. A partial recording can be checked up to its last completed captured turn and returns an incomplete status.
+
+If a recording ends during scoring, pass a separate settled scoreboard snapshot from the same replay as `--final-snapshot`. The verifier checks the table number, move number, and board before using those scores.
+
+The rules code comes from [TommyX12’s bundled simulator at commit `7047ad4`](https://github.com/TommyX12/carcassonne-alpha-zero/tree/7047ad4e0cb4c19bc1f319a390b8b20d7a21f354/carcassonne), derived from WingedSheep. The upstream MIT notices are in [carcassonne/LICENSE](carcassonne/LICENSE) and [LICENSE.TommyX12](LICENSE.TommyX12).
