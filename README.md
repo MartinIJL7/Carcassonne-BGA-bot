@@ -133,6 +133,12 @@ The log's `summary` gives each player's rank, final score, points from roads, ci
 
 Press Ctrl+C to stop. `resume` loads the last complete checkpoint and repeats any unfinished iteration with the same seeds. Completed checkpoints stay available for comparison. Give `start` a new directory each time. To move an existing run from Windows to Ubuntu, stop the Windows trainer and use `resume` with the same run directory.
 
+### Play games in parallel
+
+Add `--workers 2` to `start` or `resume` to play two self-play games at once. Each worker runs search and model predictions on the CPU with three TensorFlow threads. All workers use the same starting weights. After collecting all games, the main trainer updates the model on the selected `--device`. The run keeps its saved game count and search settings.
+
+The worker mode gives each game its own repeatable random stream. Use `--workers 1` when comparing speed with `--workers 2` under the same seed. Omitting `--workers` uses the original serial seed schedule. When resuming an interrupted worker run, include `--workers` again.
+
 ## Optional NVIDIA GPU support
 
 The trainer uses the CPU by default. `start`, `resume`, `evaluate`, and the self-play smoke check accept `--device gpu`. GPU mode checks that TensorFlow can run a calculation on the GPU before it opens the training run. It grows GPU memory as needed and uses float32 precision for model operations.

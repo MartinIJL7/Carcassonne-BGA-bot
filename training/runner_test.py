@@ -31,7 +31,8 @@ class TestRunner(unittest.TestCase):
                          "meeples_placed": 0, "remaining_meeples": 7}
                         for player, rank in enumerate((2, 1)))
 
-        def tiny_iteration(model, *, seed, search_config, games, batch_size, updates, progress):
+        def tiny_iteration(model, *, seed, search_config, games, batch_size, updates, progress, workers,
+                           worker_checkpoint):
             starts.append((seed, int(model.network.optimizer.iterations)))
             metrics = tuple(model.train_batch([example]) for _ in range(updates))
             move = {"number": 1, "player": 0, "phase": "tiles", "action": action_to_json(actions[0]),
@@ -98,6 +99,17 @@ class TestDevice(unittest.TestCase):
 
 
 class TestTrainingProgress(unittest.TestCase):
+    def test_interleaved_games_contribute_to_overall_progress(self):
+        terminal = StringIO()
+        progress = TrainingProgress(1, 1, 2, 1, stream=terminal)
+        progress.game(2, 0, 71)
+        progress.game(1, 36, 71)
+        progress.game(2, 36, 71)
+        progress.game(1, 71, 71)
+        progress.game(2, 71, 71)
+        percentages = [line.rsplit(' ', 1)[-1] for line in terminal.getvalue().splitlines()]
+        self.assertEqual(percentages, ["0%", "25%", "50%", "74%", "98%"])
+
     def test_resumed_progress_reaches_completion_after_saving(self):
         terminal = StringIO()
         with patch.object(terminal, "isatty", return_value=True):

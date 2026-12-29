@@ -146,12 +146,13 @@ def _load_config(run_dir: Path) -> RunConfig:
 
 
 def _train_iteration(model: PolicyValueModel, config: RunConfig, iteration: int,
-                     progress: TrainingProgress) -> tuple[dict, dict[str, dict]]:
+                     progress: TrainingProgress, workers: int | None, checkpoint: Path) -> tuple[dict, dict[str, dict]]:
     seed = Random(f"training:{config.seed}:{iteration}").getrandbits(64)
     keras.utils.set_random_seed(seed % 2**32)
     started = perf_counter()
     result = run_iteration(model, seed=seed, search_config=config.search, games=config.games,
-                           batch_size=config.batch_size, updates=config.updates, progress=progress)
+                           batch_size=config.batch_size, updates=config.updates, progress=progress,
+                           workers=workers, worker_checkpoint=checkpoint)
     steps = int(model.network.optimizer.iterations)
     if steps != iteration * config.updates:
         raise RuntimeError(f"Unexpected optimizer step count after iteration {iteration}: {steps}.")
@@ -166,6 +167,8 @@ def _train_iteration(model: PolicyValueModel, config: RunConfig, iteration: int,
                       "first_player": game.first_player, "examples": len(game.examples), "replay": name})
     report = {"iteration": iteration, "seed": seed, "optimizer_iterations": steps,
               "games": games, "metrics": result.metrics, "elapsed_seconds": perf_counter() - started}
+    if workers is not None:
+        report["self_play_workers"] = min(workers, config.games)
     return report, replays
 
 
@@ -174,7 +177,8 @@ def _require_target(target_iterations: int) -> None:
         raise ValueError("The target iteration count must be a positive integer.")
 
 
-def start_run(run_dir: Path, target_iterations: int, config: RunConfig = RunConfig()) -> Path:
+def start_run(run_dir: Path, target_iterations: int, config: RunConfig = RunConfig(), *,
+              workers: int | None = None) -> Path:
     """Create a fresh run and train through the requested total iteration count."""
     _require_target(target_iterations)
     with _publish_directory(run_dir) as staged:
@@ -182,10 +186,10 @@ def start_run(run_dir: Path, target_iterations: int, config: RunConfig = RunConf
         (staged / "runner.lock").write_bytes(b"\0")
         keras.utils.set_random_seed(config.seed)
         _save_checkpoint(staged, 0, PolicyValueModel(), {"iteration": 0, "optimizer_iterations": 0})
-    return resume_run(run_dir, target_iterations)
+    return resume_run(run_dir, target_iterations, workers=workers)
 
 
-def resume_run(run_dir: Path, target_iterations: int) -> Path:
+def resume_run(run_dir: Path, target_iterations: int, *, workers: int | None = None) -> Path:
     """Restore the latest committed optimizer and repeat any uncommitted iteration."""
     _require_target(target_iterations)
     config = _load_config(run_dir)
@@ -201,7 +205,7 @@ def resume_run(run_dir: Path, target_iterations: int) -> Path:
             raise ValueError(f"Checkpoint optimizer disagrees with the report in {previous}.")
         for iteration in range(latest + 1, target_iterations + 1):
             with TrainingProgress(iteration, target_iterations, config.games, config.updates) as progress:
-                report, replays = _train_iteration(model, config, iteration, progress)
+                report, replays = _train_iteration(model, config, iteration, progress, workers, previous / "model.keras")
                 progress.saving()
                 _save_checkpoint(run_dir, iteration, model, report, replays)
                 previous = _iteration_dir(run_dir, iteration)
@@ -231,6 +235,8 @@ def main() -> int:
     for command in (start, resume):
         command.add_argument("--run-dir", type=Path, required=True)
         command.add_argument("--iterations", type=_positive_int, required=True, help="Total iterations to reach.")
+        command.add_argument("--workers", type=_positive_int,
+                             help="CPU self-play processes, each with a repeatable per-game seed.")
         add_device_argument(command)
     start.add_argument("--seed", type=int, default=7)
     start.add_argument("--games", type=_positive_int, default=1, help="Games per iteration.")
@@ -255,12 +261,12 @@ def main() -> int:
         device = configure_device(args.device)
         print(f"TensorFlow device {device}", file=sys.stderr, flush=True)
         if args.command == "resume":
-            path = resume_run(args.run_dir, args.iterations)
+            path = resume_run(args.run_dir, args.iterations, workers=args.workers)
         else:
             search = SearchConfig(args.simulations, args.max_depth, args.exploration)
             if args.command == "start":
                 config = RunConfig(args.seed, args.games, args.updates, args.batch_size, search)
-                path = start_run(args.run_dir, args.iterations, config)
+                path = start_run(args.run_dir, args.iterations, config, workers=args.workers)
             else:
                 if args.report is not None and args.report.exists():
                     raise FileExistsError(f"Report already exists: {args.report}")

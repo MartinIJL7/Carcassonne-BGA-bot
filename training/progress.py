@@ -18,6 +18,7 @@ class TrainingProgress:
         self.games = games
         self.updates = updates
         self.game_units = games * TILES_PER_GAME
+        self.resolved_by_game = [0.0] * games
         self.iteration_units = self.game_units + updates + 1  # Include saving the checkpoint.
         self.stream = sys.stdout if stream is None else stream
         self.interactive = self.stream.isatty()
@@ -45,7 +46,8 @@ class TrainingProgress:
         percent = 100 * resolved // total_tiles
         filled = BAR_WIDTH * resolved // total_tiles
         bar = "#" * filled + "-" * (BAR_WIDTH - filled)
-        units = (number - 1) * TILES_PER_GAME + resolved * TILES_PER_GAME / total_tiles
+        self.resolved_by_game[number - 1] = resolved * TILES_PER_GAME / total_tiles
+        units = sum(self.resolved_by_game)
         milestone = resolved == 0 or 4 * resolved // total_tiles > 4 * (resolved - 1) // total_tiles
         self._show(f"Game {number}/{self.games} [{bar}] {percent}%", units,
                    milestone=milestone, finish=resolved == total_tiles)

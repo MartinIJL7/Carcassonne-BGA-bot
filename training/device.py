@@ -10,7 +10,10 @@ def add_device_argument(parser: ArgumentParser) -> None:
                         help="TensorFlow device. GPU mode requires a working GPU runtime.")
 
 
-def configure_device(device: str) -> str:
+def configure_device(device: str, *, threads: int | None = None) -> str:
+    if threads is not None:
+        tf.config.threading.set_intra_op_parallelism_threads(threads)
+        tf.config.threading.set_inter_op_parallelism_threads(1)
     if device == "cpu":
         tf.config.set_visible_devices([], "GPU")
         return "CPU"

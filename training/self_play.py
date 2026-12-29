@@ -2,11 +2,15 @@
 
 import argparse
 import json
+import signal
 import sys
 from collections.abc import Callable
+from concurrent.futures import FIRST_COMPLETED, CancelledError, ProcessPoolExecutor, wait
 from dataclasses import asdict, dataclass
 from functools import partial
+from multiprocessing import get_context
 from pathlib import Path
+from queue import Empty
 from random import Random
 
 import keras
@@ -49,7 +53,8 @@ class IterationResult:
 
 def play_self_game(game: CarcassonneGame, search: MonteCarloSearch, *,
                    search_rng: Random, move_rng: Random,
-                   on_progress: Callable[[int, int], None] | None = None) -> SelfPlayGame:
+                   on_progress: Callable[[int, int], None] | None = None,
+                   cancelled: Callable[[], bool] | None = None) -> SelfPlayGame:
     examples: list[tuple[int, EncodedPosition, dict[Action, float]]] = []
     moves: list[dict] = []
     statistics = GameStatistics(game.state.players)
@@ -59,6 +64,8 @@ def play_self_game(game: CarcassonneGame, search: MonteCarloSearch, *,
         resolved = 0
         on_progress(resolved, total_tiles)
     while not game.is_finished():
+        if cancelled is not None and cancelled():
+            raise CancelledError()
         player = game.get_current_player()
         observation = game.get_observation(player)
         actions = game.get_possible_actions()
@@ -90,9 +97,74 @@ def play_self_game(game: CarcassonneGame, search: MonteCarloSearch, *,
     return SelfPlayGame(scores, first_player, winner, training_examples, tuple(moves), summary)
 
 
+def _initialize_worker(config: SearchConfig, checkpoint: Path | None, progress_messages, stopped) -> None:
+    global _worker_search, _worker_progress, _worker_stopped
+    # The parent handles Ctrl+C and lets each worker stop between decisions.
+    signal.signal(signal.SIGINT, signal.SIG_IGN)
+    configure_device("cpu", threads=3)
+    model = PolicyValueModel.load(checkpoint) if checkpoint is not None else None
+    _worker_search = MonteCarloSearch(config, model=model)
+    _worker_progress = progress_messages
+    _worker_stopped = stopped
+
+
+def _play_game_in_worker(number: int, game_seed: int, search_seed: int, move_seed: int) -> SelfPlayGame:
+    def report_progress(resolved: int, total: int) -> None:
+        _worker_progress.put((number, resolved, total))
+
+    return play_self_game(CarcassonneGame(seed=game_seed), _worker_search,
+                          search_rng=Random(search_seed), move_rng=Random(move_seed),
+                          on_progress=report_progress if _worker_progress is not None else None,
+                          cancelled=_worker_stopped.is_set)
+
+
+def _drain_progress(messages, progress: TrainingProgress) -> None:
+    while True:
+        try:
+            message = messages.get_nowait()
+        except Empty:
+            return
+        progress.game(*message)
+
+
+def _collect_with_workers(config: SearchConfig, checkpoint: Path | None, jobs: tuple[tuple[int, int, int], ...],
+                          workers: int, progress: TrainingProgress | None) -> list[SelfPlayGame]:
+    context = get_context("spawn")
+    stopped = context.Event()
+    messages = context.Queue() if progress is not None else None
+    played = {}
+    try:
+        with ProcessPoolExecutor(max_workers=min(workers, len(jobs)), mp_context=context,
+                                 initializer=_initialize_worker, initargs=(config, checkpoint, messages, stopped)) as pool:
+            pending = {}
+            try:
+                for number, job in enumerate(jobs, start=1):
+                    pending[pool.submit(_play_game_in_worker, number, *job)] = number
+                while pending:
+                    completed, _ = wait(pending, timeout=0.25, return_when=FIRST_COMPLETED)
+                    if progress is not None:
+                        _drain_progress(messages, progress)
+                    for future in completed:
+                        number = pending.pop(future)
+                        played[number] = future.result()
+            except BaseException:
+                stopped.set()
+                for future in pending:
+                    future.cancel()
+                raise
+        if progress is not None:
+            _drain_progress(messages, progress)
+    finally:
+        if messages is not None:
+            messages.close()
+            messages.join_thread()
+    return [played[number] for number in range(1, len(jobs) + 1)]
+
+
 def run_iteration(model: PolicyValueModel, *, seed: int, search_config: SearchConfig = SearchConfig(),
                   games: int = 1, batch_size: int = 8, updates: int = 1,
-                  progress: TrainingProgress | None = None) -> IterationResult:
+                  progress: TrainingProgress | None = None, workers: int | None = None,
+                  worker_checkpoint: Path | None = None) -> IterationResult:
     """Freeze one model during collection, then train on the positions from this iteration."""
     if min(games, batch_size, updates) < 1:
         raise ValueError("Games, batch size, and updates must all be positive.")
@@ -100,13 +172,22 @@ def run_iteration(model: PolicyValueModel, *, seed: int, search_config: SearchCo
     game_rng, search_rng, move_rng, batch_rng = (Random(master.getrandbits(64)) for _ in range(4))
     # From scratch, generate the first targets with rules and bounded rollouts.
     trained_model = model if int(model.network.optimizer.iterations) > 0 else None
-    search = MonteCarloSearch(search_config, model=trained_model)
     game_seeds = tuple(game_rng.getrandbits(64) for _ in range(games))
-    played = []
-    for number, game_seed in enumerate(game_seeds, start=1):
-        on_progress = partial(progress.game, number) if progress is not None else None
-        played.append(play_self_game(CarcassonneGame(seed=game_seed), search, search_rng=search_rng,
-                                     move_rng=move_rng, on_progress=on_progress))
+    if workers is None:
+        search = MonteCarloSearch(search_config, model=trained_model)
+        played = []
+        for number, game_seed in enumerate(game_seeds, start=1):
+            on_progress = partial(progress.game, number) if progress is not None else None
+            played.append(play_self_game(CarcassonneGame(seed=game_seed), search, search_rng=search_rng,
+                                         move_rng=move_rng, on_progress=on_progress))
+    else:
+        if workers < 1:
+            raise ValueError("Self-play workers must be positive.")
+        if trained_model is not None and worker_checkpoint is None:
+            raise ValueError("Self-play workers need the iteration's starting checkpoint.")
+        checkpoint = worker_checkpoint if trained_model is not None else None
+        jobs = tuple((game_seed, search_rng.getrandbits(64), move_rng.getrandbits(64)) for game_seed in game_seeds)
+        played = _collect_with_workers(search_config, checkpoint, jobs, workers, progress)
     examples = [example for game in played for example in game.examples]
     metrics = []
     if progress is not None:
