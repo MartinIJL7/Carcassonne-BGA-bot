@@ -1,0 +1,1220 @@
+{
+  "device": "CPU",
+  "seed": 7,
+  "search": {
+    "simulations": 24,
+    "max_depth": 12,
+    "exploration": 1.5
+  },
+  "checkpoint_sha256": "881a66d0f8e5f1c2958e799d87574533457486f85047755243dcdddbb2fc0db9",
+  "replay_sha256": "72942e65d3e45b9d66faff84c3f733f23d711b3db630f9be77df981662875750",
+  "positions": [
+    {
+      "move": 1,
+      "actions": [
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "straight_road",
+              "turns": 1
+            },
+            [
+              71,
+              70
+            ],
+            1
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "straight_road",
+              "turns": 3
+            },
+            [
+              71,
+              70
+            ],
+            3
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "straight_road",
+              "turns": 1
+            },
+            [
+              71,
+              72
+            ],
+            1
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "straight_road",
+              "turns": 3
+            },
+            [
+              71,
+              72
+            ],
+            3
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "straight_road",
+              "turns": 1
+            },
+            [
+              72,
+              71
+            ],
+            1
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "straight_road",
+              "turns": 3
+            },
+            [
+              72,
+              71
+            ],
+            3
+          ]
+        }
+      ],
+      "selected": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "straight_road",
+            "turns": 1
+          },
+          [
+            71,
+            70
+          ],
+          1
+        ]
+      },
+      "visits": [
+        5,
+        6,
+        1,
+        1,
+        1,
+        10
+      ],
+      "prediction": [
+        0.3120351731777191,
+        0.31422534584999084,
+        0.11132067441940308,
+        0.110834501683712,
+        0.07663901895284653,
+        0.07494542002677917,
+        0.45698443055152893,
+        0.5430155992507935
+      ],
+      "prediction_seconds": 0.05965961399999742,
+      "search_seconds": 2.6822308499999963
+    },
+    {
+      "move": 50,
+      "actions": [
+        {
+          "type": "MeepleAction",
+          "data": [
+            0,
+            [
+              [
+                70,
+                66
+              ],
+              0
+            ],
+            false
+          ]
+        },
+        {
+          "type": "MeepleAction",
+          "data": [
+            0,
+            [
+              [
+                70,
+                66
+              ],
+              2
+            ],
+            false
+          ]
+        },
+        {
+          "type": "MeepleAction",
+          "data": [
+            0,
+            [
+              [
+                70,
+                66
+              ],
+              6
+            ],
+            false
+          ]
+        },
+        {
+          "type": "MeepleAction",
+          "data": [
+            2,
+            [
+              [
+                70,
+                66
+              ],
+              5
+            ],
+            false
+          ]
+        },
+        {
+          "type": "PassAction"
+        }
+      ],
+      "selected": {
+        "type": "MeepleAction",
+        "data": [
+          0,
+          [
+            [
+              70,
+              66
+            ],
+            6
+          ],
+          false
+        ]
+      },
+      "visits": [
+        5,
+        4,
+        9,
+        1,
+        5
+      ],
+      "prediction": [
+        0.20758043229579926,
+        0.2369326800107956,
+        0.2195267528295517,
+        0.1602029800415039,
+        0.17575715482234955,
+        0.6656976342201233,
+        0.33430227637290955
+      ],
+      "prediction_seconds": 0.033042578000049616,
+      "search_seconds": 3.2842278150000084
+    },
+    {
+      "move": 141,
+      "actions": [
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 0
+            },
+            [
+              64,
+              68
+            ],
+            0
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 1
+            },
+            [
+              64,
+              68
+            ],
+            1
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 3
+            },
+            [
+              64,
+              68
+            ],
+            3
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 0
+            },
+            [
+              65,
+              65
+            ],
+            0
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 1
+            },
+            [
+              65,
+              65
+            ],
+            1
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 3
+            },
+            [
+              65,
+              65
+            ],
+            3
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 0
+            },
+            [
+              65,
+              66
+            ],
+            0
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 1
+            },
+            [
+              65,
+              66
+            ],
+            1
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 3
+            },
+            [
+              65,
+              66
+            ],
+            3
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 2
+            },
+            [
+              65,
+              67
+            ],
+            2
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 0
+            },
+            [
+              65,
+              70
+            ],
+            0
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 1
+            },
+            [
+              65,
+              70
+            ],
+            1
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 3
+            },
+            [
+              65,
+              70
+            ],
+            3
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 2
+            },
+            [
+              65,
+              72
+            ],
+            2
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 0
+            },
+            [
+              65,
+              74
+            ],
+            0
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 1
+            },
+            [
+              65,
+              74
+            ],
+            1
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 3
+            },
+            [
+              65,
+              74
+            ],
+            3
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 0
+            },
+            [
+              66,
+              73
+            ],
+            0
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 2
+            },
+            [
+              66,
+              73
+            ],
+            2
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 0
+            },
+            [
+              67,
+              66
+            ],
+            0
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 0
+            },
+            [
+              67,
+              76
+            ],
+            0
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 1
+            },
+            [
+              67,
+              76
+            ],
+            1
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 3
+            },
+            [
+              67,
+              76
+            ],
+            3
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 0
+            },
+            [
+              68,
+              77
+            ],
+            0
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 1
+            },
+            [
+              68,
+              77
+            ],
+            1
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 2
+            },
+            [
+              68,
+              77
+            ],
+            2
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 0
+            },
+            [
+              69,
+              64
+            ],
+            0
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 1
+            },
+            [
+              69,
+              64
+            ],
+            1
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 3
+            },
+            [
+              69,
+              64
+            ],
+            3
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 2
+            },
+            [
+              69,
+              65
+            ],
+            2
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 2
+            },
+            [
+              69,
+              66
+            ],
+            2
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 0
+            },
+            [
+              69,
+              68
+            ],
+            0
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 1
+            },
+            [
+              69,
+              75
+            ],
+            1
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 3
+            },
+            [
+              69,
+              75
+            ],
+            3
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 1
+            },
+            [
+              69,
+              76
+            ],
+            1
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 2
+            },
+            [
+              69,
+              76
+            ],
+            2
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 3
+            },
+            [
+              69,
+              76
+            ],
+            3
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 0
+            },
+            [
+              71,
+              63
+            ],
+            0
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 2
+            },
+            [
+              71,
+              63
+            ],
+            2
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 3
+            },
+            [
+              71,
+              63
+            ],
+            3
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 0
+            },
+            [
+              71,
+              77
+            ],
+            0
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 1
+            },
+            [
+              71,
+              77
+            ],
+            1
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 2
+            },
+            [
+              71,
+              77
+            ],
+            2
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 0
+            },
+            [
+              73,
+              65
+            ],
+            0
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 0
+            },
+            [
+              73,
+              76
+            ],
+            0
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 1
+            },
+            [
+              74,
+              71
+            ],
+            1
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 2
+            },
+            [
+              74,
+              71
+            ],
+            2
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 0
+            },
+            [
+              74,
+              76
+            ],
+            0
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 1
+            },
+            [
+              74,
+              76
+            ],
+            1
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 2
+            },
+            [
+              74,
+              76
+            ],
+            2
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 0
+            },
+            [
+              75,
+              76
+            ],
+            0
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 1
+            },
+            [
+              75,
+              76
+            ],
+            1
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 2
+            },
+            [
+              75,
+              76
+            ],
+            2
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 3
+            },
+            [
+              76,
+              70
+            ],
+            3
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 1
+            },
+            [
+              76,
+              73
+            ],
+            1
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 2
+            },
+            [
+              76,
+              73
+            ],
+            2
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 3
+            },
+            [
+              76,
+              73
+            ],
+            3
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 2
+            },
+            [
+              76,
+              74
+            ],
+            2
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 3
+            },
+            [
+              76,
+              74
+            ],
+            3
+          ]
+        },
+        {
+          "type": "TileAction",
+          "data": [
+            {
+              "description": "city_top",
+              "turns": 0
+            },
+            [
+              77,
+              69
+            ],
+            0
+          ]
+        }
+      ],
+      "selected": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "city_top",
+            "turns": 0
+          },
+          [
+            69,
+            68
+          ],
+          0
+        ]
+      },
+      "visits": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0
+      ],
+      "prediction": [
+        0.01819114200770855,
+        0.014281924813985825,
+        0.00868445634841919,
+        0.020235590636730194,
+        0.012355120852589607,
+        0.009490878321230412,
+        0.010371054522693157,
+        0.008582919836044312,
+        0.012389012612402439,
+        0.01847369410097599,
+        0.04259127750992775,
+        0.023136256262660027,
+        0.014417666010558605,
+        0.03389080613851547,
+        0.009356725960969925,
+        0.008122115395963192,
+        0.005479772575199604,
+        0.035913582891225815,
+        0.025979455560445786,
+        0.011592468246817589,
+        0.011432114988565445,
+        0.006644475739449263,
+        0.0071404557675123215,
+        0.03371713310480118,
+        0.012923071160912514,
+        0.014862645417451859,
+        0.024146750569343567,
+        0.031916294246912,
+        0.015188216231763363,
+        0.010794781148433685,
+        0.043369922786951065,
+        0.026019128039479256,
+        0.0070175183936953545,
+        0.009146654978394508,
+        0.01789679192006588,
+        0.013772050850093365,
+        0.01952814683318138,
+        0.007574100978672504,
+        0.021792979910969734,
+        0.01015010941773653,
+        0.0229838527739048,
+        0.011301425285637379,
+        0.00897870771586895,
+        0.006630517076700926,
+        0.004810068290680647,
+        0.018388183787465096,
+        0.03706350177526474,
+        0.008066369220614433,
+        0.004895615391433239,
+        0.007487072609364986,
+        0.025793688371777534,
+        0.014316350221633911,
+        0.010064328089356422,
+        0.04613656550645828,
+        0.006620185915380716,
+        0.012380639091134071,
+        0.011383460834622383,
+        0.029338335618376732,
+        0.019681783393025398,
+        0.005110055208206177,
+        0.5211958885192871,
+        0.4788040816783905
+      ],
+      "prediction_seconds": 0.030432022000013603,
+      "search_seconds": 0.1942867230000047
+    }
+  ],
+  "search_seconds": 6.160745388000009
+}

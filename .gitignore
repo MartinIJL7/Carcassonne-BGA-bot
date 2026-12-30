@@ -6,3 +6,4 @@ __pycache__/
 runs/*
 !runs/quality-7/
 !runs/quality-7-8games/
+!runs/quality-7-8games-12sims/

@@ -1,0 +1,597 @@
+{
+  "seed": 2028,
+  "pairs": 20,
+  "search": {
+    "simulations": 24,
+    "max_depth": 12,
+    "exploration": 1.5
+  },
+  "opponent": "checkpoint",
+  "overall": {
+    "games": 40,
+    "wins": 23,
+    "losses": 17,
+    "win_rate": 0.575,
+    "average_score_difference": -0.55
+  },
+  "by_seat": {
+    "first": {
+      "games": 20,
+      "wins": 11,
+      "losses": 9,
+      "win_rate": 0.55,
+      "average_score_difference": -3.45
+    },
+    "second": {
+      "games": 20,
+      "wins": 12,
+      "losses": 8,
+      "win_rate": 0.6,
+      "average_score_difference": 2.35
+    }
+  },
+  "games": [
+    {
+      "pair": 1,
+      "deal_seed": 15279095670257506565,
+      "candidate_seat": 0,
+      "first_player": 0,
+      "scores": [
+        36,
+        35
+      ],
+      "winner": 0,
+      "candidate_won": true,
+      "score_difference": 1,
+      "replay": "eval-16-vs-9-games/game-000001.json"
+    },
+    {
+      "pair": 1,
+      "deal_seed": 15279095670257506565,
+      "candidate_seat": 1,
+      "first_player": 0,
+      "scores": [
+        32,
+        53
+      ],
+      "winner": 1,
+      "candidate_won": true,
+      "score_difference": 21,
+      "replay": "eval-16-vs-9-games/game-000002.json"
+    },
+    {
+      "pair": 2,
+      "deal_seed": 4831544377958434187,
+      "candidate_seat": 0,
+      "first_player": 0,
+      "scores": [
+        35,
+        32
+      ],
+      "winner": 0,
+      "candidate_won": true,
+      "score_difference": 3,
+      "replay": "eval-16-vs-9-games/game-000003.json"
+    },
+    {
+      "pair": 2,
+      "deal_seed": 4831544377958434187,
+      "candidate_seat": 1,
+      "first_player": 0,
+      "scores": [
+        23,
+        38
+      ],
+      "winner": 1,
+      "candidate_won": true,
+      "score_difference": 15,
+      "replay": "eval-16-vs-9-games/game-000004.json"
+    },
+    {
+      "pair": 3,
+      "deal_seed": 5694117717419698293,
+      "candidate_seat": 0,
+      "first_player": 0,
+      "scores": [
+        29,
+        20
+      ],
+      "winner": 0,
+      "candidate_won": true,
+      "score_difference": 9,
+      "replay": "eval-16-vs-9-games/game-000005.json"
+    },
+    {
+      "pair": 3,
+      "deal_seed": 5694117717419698293,
+      "candidate_seat": 1,
+      "first_player": 0,
+      "scores": [
+        32,
+        43
+      ],
+      "winner": 1,
+      "candidate_won": true,
+      "score_difference": 11,
+      "replay": "eval-16-vs-9-games/game-000006.json"
+    },
+    {
+      "pair": 4,
+      "deal_seed": 10501087501331229993,
+      "candidate_seat": 0,
+      "first_player": 0,
+      "scores": [
+        51,
+        41
+      ],
+      "winner": 0,
+      "candidate_won": true,
+      "score_difference": 10,
+      "replay": "eval-16-vs-9-games/game-000007.json"
+    },
+    {
+      "pair": 4,
+      "deal_seed": 10501087501331229993,
+      "candidate_seat": 1,
+      "first_player": 0,
+      "scores": [
+        35,
+        29
+      ],
+      "winner": 0,
+      "candidate_won": false,
+      "score_difference": -6,
+      "replay": "eval-16-vs-9-games/game-000008.json"
+    },
+    {
+      "pair": 5,
+      "deal_seed": 1052600549940806649,
+      "candidate_seat": 0,
+      "first_player": 0,
+      "scores": [
+        36,
+        25
+      ],
+      "winner": 0,
+      "candidate_won": true,
+      "score_difference": 11,
+      "replay": "eval-16-vs-9-games/game-000009.json"
+    },
+    {
+      "pair": 5,
+      "deal_seed": 1052600549940806649,
+      "candidate_seat": 1,
+      "first_player": 0,
+      "scores": [
+        33,
+        31
+      ],
+      "winner": 0,
+      "candidate_won": false,
+      "score_difference": -2,
+      "replay": "eval-16-vs-9-games/game-000010.json"
+    },
+    {
+      "pair": 6,
+      "deal_seed": 35653240843288679,
+      "candidate_seat": 0,
+      "first_player": 0,
+      "scores": [
+        34,
+        33
+      ],
+      "winner": 0,
+      "candidate_won": true,
+      "score_difference": 1,
+      "replay": "eval-16-vs-9-games/game-000011.json"
+    },
+    {
+      "pair": 6,
+      "deal_seed": 35653240843288679,
+      "candidate_seat": 1,
+      "first_player": 0,
+      "scores": [
+        26,
+        34
+      ],
+      "winner": 1,
+      "candidate_won": true,
+      "score_difference": 8,
+      "replay": "eval-16-vs-9-games/game-000012.json"
+    },
+    {
+      "pair": 7,
+      "deal_seed": 18350159739480879386,
+      "candidate_seat": 0,
+      "first_player": 0,
+      "scores": [
+        28,
+        36
+      ],
+      "winner": 1,
+      "candidate_won": false,
+      "score_difference": -8,
+      "replay": "eval-16-vs-9-games/game-000013.json"
+    },
+    {
+      "pair": 7,
+      "deal_seed": 18350159739480879386,
+      "candidate_seat": 1,
+      "first_player": 0,
+      "scores": [
+        22,
+        36
+      ],
+      "winner": 1,
+      "candidate_won": true,
+      "score_difference": 14,
+      "replay": "eval-16-vs-9-games/game-000014.json"
+    },
+    {
+      "pair": 8,
+      "deal_seed": 17471278658075307615,
+      "candidate_seat": 0,
+      "first_player": 0,
+      "scores": [
+        24,
+        26
+      ],
+      "winner": 1,
+      "candidate_won": false,
+      "score_difference": -2,
+      "replay": "eval-16-vs-9-games/game-000015.json"
+    },
+    {
+      "pair": 8,
+      "deal_seed": 17471278658075307615,
+      "candidate_seat": 1,
+      "first_player": 0,
+      "scores": [
+        22,
+        25
+      ],
+      "winner": 1,
+      "candidate_won": true,
+      "score_difference": 3,
+      "replay": "eval-16-vs-9-games/game-000016.json"
+    },
+    {
+      "pair": 9,
+      "deal_seed": 18400470102366386589,
+      "candidate_seat": 0,
+      "first_player": 0,
+      "scores": [
+        23,
+        28
+      ],
+      "winner": 1,
+      "candidate_won": false,
+      "score_difference": -5,
+      "replay": "eval-16-vs-9-games/game-000017.json"
+    },
+    {
+      "pair": 9,
+      "deal_seed": 18400470102366386589,
+      "candidate_seat": 1,
+      "first_player": 0,
+      "scores": [
+        29,
+        37
+      ],
+      "winner": 1,
+      "candidate_won": true,
+      "score_difference": 8,
+      "replay": "eval-16-vs-9-games/game-000018.json"
+    },
+    {
+      "pair": 10,
+      "deal_seed": 6989097014354425425,
+      "candidate_seat": 0,
+      "first_player": 0,
+      "scores": [
+        22,
+        47
+      ],
+      "winner": 1,
+      "candidate_won": false,
+      "score_difference": -25,
+      "replay": "eval-16-vs-9-games/game-000019.json"
+    },
+    {
+      "pair": 10,
+      "deal_seed": 6989097014354425425,
+      "candidate_seat": 1,
+      "first_player": 0,
+      "scores": [
+        26,
+        48
+      ],
+      "winner": 1,
+      "candidate_won": true,
+      "score_difference": 22,
+      "replay": "eval-16-vs-9-games/game-000020.json"
+    },
+    {
+      "pair": 11,
+      "deal_seed": 10385250826107332599,
+      "candidate_seat": 0,
+      "first_player": 0,
+      "scores": [
+        34,
+        29
+      ],
+      "winner": 0,
+      "candidate_won": true,
+      "score_difference": 5,
+      "replay": "eval-16-vs-9-games/game-000021.json"
+    },
+    {
+      "pair": 11,
+      "deal_seed": 10385250826107332599,
+      "candidate_seat": 1,
+      "first_player": 0,
+      "scores": [
+        44,
+        47
+      ],
+      "winner": 1,
+      "candidate_won": true,
+      "score_difference": 3,
+      "replay": "eval-16-vs-9-games/game-000022.json"
+    },
+    {
+      "pair": 12,
+      "deal_seed": 4382480881206334385,
+      "candidate_seat": 0,
+      "first_player": 0,
+      "scores": [
+        32,
+        48
+      ],
+      "winner": 1,
+      "candidate_won": false,
+      "score_difference": -16,
+      "replay": "eval-16-vs-9-games/game-000023.json"
+    },
+    {
+      "pair": 12,
+      "deal_seed": 4382480881206334385,
+      "candidate_seat": 1,
+      "first_player": 0,
+      "scores": [
+        45,
+        24
+      ],
+      "winner": 0,
+      "candidate_won": false,
+      "score_difference": -21,
+      "replay": "eval-16-vs-9-games/game-000024.json"
+    },
+    {
+      "pair": 13,
+      "deal_seed": 8920919261851690735,
+      "candidate_seat": 0,
+      "first_player": 0,
+      "scores": [
+        23,
+        36
+      ],
+      "winner": 1,
+      "candidate_won": false,
+      "score_difference": -13,
+      "replay": "eval-16-vs-9-games/game-000025.json"
+    },
+    {
+      "pair": 13,
+      "deal_seed": 8920919261851690735,
+      "candidate_seat": 1,
+      "first_player": 0,
+      "scores": [
+        29,
+        33
+      ],
+      "winner": 1,
+      "candidate_won": true,
+      "score_difference": 4,
+      "replay": "eval-16-vs-9-games/game-000026.json"
+    },
+    {
+      "pair": 14,
+      "deal_seed": 4037679171176122763,
+      "candidate_seat": 0,
+      "first_player": 0,
+      "scores": [
+        30,
+        21
+      ],
+      "winner": 0,
+      "candidate_won": true,
+      "score_difference": 9,
+      "replay": "eval-16-vs-9-games/game-000027.json"
+    },
+    {
+      "pair": 14,
+      "deal_seed": 4037679171176122763,
+      "candidate_seat": 1,
+      "first_player": 0,
+      "scores": [
+        32,
+        25
+      ],
+      "winner": 0,
+      "candidate_won": false,
+      "score_difference": -7,
+      "replay": "eval-16-vs-9-games/game-000028.json"
+    },
+    {
+      "pair": 15,
+      "deal_seed": 10799041048574384154,
+      "candidate_seat": 0,
+      "first_player": 0,
+      "scores": [
+        28,
+        49
+      ],
+      "winner": 1,
+      "candidate_won": false,
+      "score_difference": -21,
+      "replay": "eval-16-vs-9-games/game-000029.json"
+    },
+    {
+      "pair": 15,
+      "deal_seed": 10799041048574384154,
+      "candidate_seat": 1,
+      "first_player": 0,
+      "scores": [
+        28,
+        32
+      ],
+      "winner": 1,
+      "candidate_won": true,
+      "score_difference": 4,
+      "replay": "eval-16-vs-9-games/game-000030.json"
+    },
+    {
+      "pair": 16,
+      "deal_seed": 4048122858170835722,
+      "candidate_seat": 0,
+      "first_player": 0,
+      "scores": [
+        15,
+        52
+      ],
+      "winner": 1,
+      "candidate_won": false,
+      "score_difference": -37,
+      "replay": "eval-16-vs-9-games/game-000031.json"
+    },
+    {
+      "pair": 16,
+      "deal_seed": 4048122858170835722,
+      "candidate_seat": 1,
+      "first_player": 0,
+      "scores": [
+        34,
+        25
+      ],
+      "winner": 0,
+      "candidate_won": false,
+      "score_difference": -9,
+      "replay": "eval-16-vs-9-games/game-000032.json"
+    },
+    {
+      "pair": 17,
+      "deal_seed": 15237540995665422271,
+      "candidate_seat": 0,
+      "first_player": 0,
+      "scores": [
+        29,
+        26
+      ],
+      "winner": 0,
+      "candidate_won": true,
+      "score_difference": 3,
+      "replay": "eval-16-vs-9-games/game-000033.json"
+    },
+    {
+      "pair": 17,
+      "deal_seed": 15237540995665422271,
+      "candidate_seat": 1,
+      "first_player": 0,
+      "scores": [
+        34,
+        22
+      ],
+      "winner": 0,
+      "candidate_won": false,
+      "score_difference": -12,
+      "replay": "eval-16-vs-9-games/game-000034.json"
+    },
+    {
+      "pair": 18,
+      "deal_seed": 13535043470882718821,
+      "candidate_seat": 0,
+      "first_player": 0,
+      "scores": [
+        48,
+        47
+      ],
+      "winner": 0,
+      "candidate_won": true,
+      "score_difference": 1,
+      "replay": "eval-16-vs-9-games/game-000035.json"
+    },
+    {
+      "pair": 18,
+      "deal_seed": 13535043470882718821,
+      "candidate_seat": 1,
+      "first_player": 0,
+      "scores": [
+        41,
+        31
+      ],
+      "winner": 0,
+      "candidate_won": false,
+      "score_difference": -10,
+      "replay": "eval-16-vs-9-games/game-000036.json"
+    },
+    {
+      "pair": 19,
+      "deal_seed": 15281590354907792238,
+      "candidate_seat": 0,
+      "first_player": 0,
+      "scores": [
+        29,
+        30
+      ],
+      "winner": 1,
+      "candidate_won": false,
+      "score_difference": -1,
+      "replay": "eval-16-vs-9-games/game-000037.json"
+    },
+    {
+      "pair": 19,
+      "deal_seed": 15281590354907792238,
+      "candidate_seat": 1,
+      "first_player": 0,
+      "scores": [
+        24,
+        29
+      ],
+      "winner": 1,
+      "candidate_won": true,
+      "score_difference": 5,
+      "replay": "eval-16-vs-9-games/game-000038.json"
+    },
+    {
+      "pair": 20,
+      "deal_seed": 6813584723089565507,
+      "candidate_seat": 0,
+      "first_player": 0,
+      "scores": [
+        33,
+        27
+      ],
+      "winner": 0,
+      "candidate_won": true,
+      "score_difference": 6,
+      "replay": "eval-16-vs-9-games/game-000039.json"
+    },
+    {
+      "pair": 20,
+      "deal_seed": 6813584723089565507,
+      "candidate_seat": 1,
+      "first_player": 0,
+      "scores": [
+        38,
+        34
+      ],
+      "winner": 0,
+      "candidate_won": false,
+      "score_difference": -4,
+      "replay": "eval-16-vs-9-games/game-000040.json"
+    }
+  ],
+  "candidate_checkpoint": "runs/quality-7-8games/iteration-000016/model.keras",
+  "opponent_checkpoint": "runs/quality-7-8games/iteration-000009/model.keras"
+}
