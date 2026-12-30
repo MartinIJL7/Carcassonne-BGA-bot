@@ -151,11 +151,12 @@ def _train_iteration(model: PolicyValueModel, config: RunConfig, iteration: int,
     seed = Random(f"training:{config.seed}:{iteration}").getrandbits(64)
     keras.utils.set_random_seed(seed % 2**32)
     started = perf_counter()
+    starting_steps = int(model.network.optimizer.iterations)
     result = run_iteration(model, seed=seed, search_config=config.search, games=config.games,
                            batch_size=config.batch_size, updates=config.updates, progress=progress,
                            workers=workers, worker_checkpoint=checkpoint)
     steps = int(model.network.optimizer.iterations)
-    if steps != iteration * config.updates:
+    if steps != starting_steps + config.updates:
         raise RuntimeError(f"Unexpected optimizer step count after iteration {iteration}: {steps}.")
     if not all(isfinite(value) for metrics in result.metrics for value in metrics.values()):
         raise RuntimeError(f"Iteration {iteration} has a non-finite training loss.")
@@ -198,9 +199,21 @@ def resume_run(run_dir: Path, target_iterations: int, *, workers: int | None = N
         latest = _latest_iteration(run_dir)
         previous = _iteration_dir(run_dir, latest)
         report = _read_json(previous / "report.json")
-        expected = latest * config.updates
-        if report.get("iteration") != latest or report.get("optimizer_iterations") != expected:
+        expected = report.get("optimizer_iterations")
+        if type(expected) is not int or expected < 0 or report.get("iteration") != latest:
             raise ValueError(f"Checkpoint report disagrees with the run settings in {previous}.")
+        if latest == 0:
+            valid_steps = expected == 0
+        else:
+            previous_report = _read_json(_iteration_dir(run_dir, latest - 1) / "report.json")
+            previous_steps = previous_report.get("optimizer_iterations")
+            metrics = report.get("metrics")
+            valid_steps = (previous_report.get("iteration") == latest - 1 and
+                           type(previous_steps) is int and previous_steps >= 0 and
+                           isinstance(metrics, list) and len(metrics) > 0 and
+                           expected == previous_steps + len(metrics))
+        if not valid_steps:
+            raise ValueError(f"Checkpoint report disagrees with the run history in {previous}.")
         model = _load_model(previous / "model.keras")
         if int(model.network.optimizer.iterations) != expected:
             raise ValueError(f"Checkpoint optimizer disagrees with the report in {previous}.")

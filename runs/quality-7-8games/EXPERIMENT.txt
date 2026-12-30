@@ -1,0 +1,1 @@
+Copied from quality-7 through iteration 9 (216 optimizer updates). From iteration 10: 8 games, 32 updates; other settings unchanged. Requires the updated training/runner.py.

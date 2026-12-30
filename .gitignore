@@ -5,3 +5,4 @@ __pycache__/
 *.py[cod]
 runs/*
 !runs/quality-7/
+!runs/quality-7-8games/

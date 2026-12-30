@@ -86,9 +86,19 @@ class TestRunner(unittest.TestCase):
                     self.assertEqual(replay["moves"][0]["action"], action_to_json(actions[0]))
                     self.assertEqual(replay["summary"], list(summary))
 
-                second.write_bytes(b"corrupt completed checkpoint")
-                with self.assertRaisesRegex(ValueError, "Cannot load checkpoint.*iteration-000002"):
-                    runner.resume_run(run, target_iterations=3)
+                settings = json.loads((run / "run.json").read_text(encoding="utf-8"))
+                settings.update(games=3, updates=2)
+                (run / "run.json").write_text(json.dumps(settings), encoding="utf-8")
+                third = runner.resume_run(run, target_iterations=3)
+                third_report = json.loads(third.with_name("report.json").read_text(encoding="utf-8"))
+                self.assertEqual(third_report["optimizer_iterations"], 4)
+                self.assertEqual(len(third_report["games"]), 3)
+                self.assertEqual(len(third_report["metrics"]), 2)
+                self.assertEqual(runner.resume_run(run, target_iterations=3), third)
+
+                third.write_bytes(b"corrupt completed checkpoint")
+                with self.assertRaisesRegex(ValueError, "Cannot load checkpoint.*iteration-000003"):
+                    runner.resume_run(run, target_iterations=4)
 
 
 class TestDevice(unittest.TestCase):
