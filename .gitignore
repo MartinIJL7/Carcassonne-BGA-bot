@@ -1,5 +1,6 @@
 .python/
 .venv/
+.codex-attachments/
 __pycache__/
 *.py[cod]
 runs/*
