@@ -7,8 +7,9 @@ A two-player Carcassonne bot for the standard 72-tile base game with farmers. Th
 - Rules engine, BGA replay recorder and verifier, and an automated test suite.
 - Board analysis with tile counts, draw odds, field control, end-game scores, and placement previews based on the player's visible information.
 - TensorFlow/Keras policy and value model, Monte Carlo search, and resumable self-play training with checkpoint evaluation.
+- Chrome live-play bridge for two-player base Carcassonne with farmers.
 
-Planned work includes longer training runs, a local play UI, and Board Game Arena integration.
+Planned work includes longer training runs and a local play UI.
 
 ## Training setup
 
@@ -175,6 +176,32 @@ For example, from a VS Code PowerShell terminal, compare iteration 6 against the
 ```powershell
 wsl -d Ubuntu-24.04 --cd /mnt/t/Mess/Carcassonne_BGA_bot --exec /opt/carcassonne-gpu/bin/python -m training.runner evaluate --checkpoint runs/quality-7/iteration-000006/model.keras --opponent-checkpoint runs/quality-7/iteration-000000/model.keras --pairs 4 --seed 2027 --simulations 24 --max-depth 12 --device cpu --workers 4 --report runs/quality-7/eval-6-vs-0.json
 ```
+
+## Play on a live BGA table
+
+The Chrome extension reads the visible English BGA interface and calls the local Python bridge for search and rules checks. Use a two-player standard base-game table with farmers, one tile per hand, and modern tile art.
+
+1. In Chrome, open `chrome://extensions`, enable Developer mode, and choose **Load unpacked** for this workspace's `replay_recorder` folder. If the replay recorder is already installed, use **Reload** and refresh the BGA table.
+2. From the repository root, start the bridge and leave it running during play. It loads iteration 200 and uses the saved 12-simulation configuration for decisions with multiple legal moves. The panel waits for the full result unless you click **Stop**.
+
+   ```powershell
+   .\.venv\Scripts\python.exe -m bga_live
+   ```
+
+3. Open an approved live Carcassonne table, click the extension's toolbar icon, and select the ruleset checkbox. If the starting seat is unavailable from the opening board or game log, select who played first.
+4. On your turn, use **Preview** to check the recommendation. Use **Play one decision** to submit a tile placement or a meeple decision and verify the result. **Auto-play** repeats these steps until the game ends, verification pauses, or you click **Stop**. If it pauses after a submission, check the board and score before resuming.
+
+The extension waits for BGA's next phase and 1.5 seconds of stability, with matching reads 250 ms apart. It compares available tile squares and meeple spots with the engine, checks the previewed rotation before confirming, and verifies settled scoring and the turn handoff. The final panel result shows both scores and the engine's winner. A table's live controls and timing should be checked with **Preview** and **Play one decision** before a full automatic game.
+
+Run the local bridge and extension tests from the repository root. The HTML fixture exercises the supplied BGA controls in Chrome.
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest bga_live.live_test
+node --test replay_recorder/live-flow.test.mjs
+.\.venv\Scripts\python.exe -m http.server 8877 --bind 127.0.0.1
+```
+
+While the fixture server is running, open `http://127.0.0.1:8877/replay_recorder/tests/live-dom.html` in Chrome and look for **PASS live BGA DOM fixture**.
 
 ## Record and verify a BGA replay
 

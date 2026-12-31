@@ -2,6 +2,7 @@
   if (globalThis.carcassonneReplayReaderInstalled) return;
   globalThis.carcassonneReplayReaderInstalled = true;
   const reader = crypto.randomUUID();
+  const submitted = new Set();
   const gameBoard = "#map_container";
   const tileNodes = ".bdtile[id^='tile_']";
   const colors = document.createElement("span").style;
@@ -21,6 +22,7 @@
   };
   const replayPage = url => /^\/(?:tablereplay|gamereview)(?:\/|$)|^\/archive\/replay\//i.test(url.pathname)
     || url.searchParams.has("replayFrom");
+  const livePage = url => /^\/(?:tableview|(?:\d+\/)?carcassonne)\/?$/i.test(url.pathname) && !replayPage(url);
   const tableId = url => url.searchParams.get("table") ?? /^\/archive\/replay\/(\d+)(?:\/|$)/i.exec(url.pathname)?.[1] ?? null;
 
   function documents() {
@@ -143,7 +145,7 @@
         ...spotPoint(element, entry.element), classes: [...element.classList],
         featureId: [66, 67].includes(entry.point.id) && match[2] === "2" ? "r0" : undefined }];
     });
-    const pass = [...page.querySelectorAll("#generalactions a, #generalactions button, #action_pass")]
+    const pass = [...page.querySelectorAll("#generalactions a, #generalactions button, #action_pass, #action_no_partisan")]
       .some(element => shown(element) && !disabled(element) && /^pass$/i.test(text(element)));
     return { status: spots.length ? "observed" : "unavailable", pass, spots };
   }
@@ -197,15 +199,19 @@
     });
   }
 
-  function snapshot(page) {
-    const board = page.querySelector(gameBoard);
-    if (!board || (!page.querySelector(".bgagame-carcassonne") && !board.querySelector("#tile_36.bdtile"))) return null;
-    const tiles = new Map([...board.querySelectorAll(tileNodes)].filter(shown).flatMap(element => {
+  function tilesOf(board) {
+    return new Map([...board.querySelectorAll(tileNodes)].filter(shown).flatMap(element => {
       const id = Number(element.id.slice(5));
       const pos = coordinate(element.querySelector(":scope > [id^='place_']"));
       if (!id || !pos) return [];
       return [[id, { element, point: { ...pos, id, turns: turnsOf(element.querySelector(":scope > .tile_art")) } }]];
     }));
+  }
+
+  function snapshot(page) {
+    const board = page.querySelector(gameBoard);
+    if (!board || (!page.querySelector(".bgagame-carcassonne") && !board.querySelector("#tile_36.bdtile"))) return null;
+    const tiles = tilesOf(board);
     const placed = [...tiles.values()].map(({ point }) => point).sort((a, b) => a.id - b.id);
     if (!placed.length || placed.some(point => point.turns === null)) return null;
     const players = playersOf(page);
@@ -232,10 +238,199 @@
     };
   }
 
+  const playable = element => shown(element) && !disabled(element);
+
+  function liveControl(page, id, label) {
+    const element = page.getElementById(id);
+    return playable(element) && (!label || label.test(text(element))) ? element : null;
+  }
+
+  function liveSquares(board, placed) {
+    const candidates = squaresOf(board, placed).candidates.filter(point => point.classes.includes("place"));
+    return candidates.filter(({ x, y }) => {
+      const square = board.querySelector(`.place[id="place_${x}x${y}"]`);
+      return playable(square) && !square.closest(".bdtile");
+    }).map(({ x, y, allowedTurns }) => ({ x, y, allowedTurns }))
+      .sort((a, b) => a.x - b.x || a.y - b.y);
+  }
+
+  function stagedTile(page, tiles, confirm) {
+    const wrapper = page.getElementById("tile_current");
+    const art = page.getElementById("tile_art_current");
+    if (!confirm || !shown(wrapper) || !shown(art)) return null;
+    const preview = wrapper.getBoundingClientRect();
+    const anchors = [...tiles.values()].map(({ element, point }) => ({ rect: element.getBoundingClientRect(), point }));
+    const anchor = anchors.reduce((nearest, candidate) => {
+      const distance = ({ rect }) => Math.hypot(preview.left - rect.left, preview.top - rect.top);
+      return !nearest || distance(candidate) < distance(nearest) ? candidate : nearest;
+    }, null);
+    if (!anchor) return null;
+    const origin = anchor.rect;
+    if (!preview.width || !origin.width || !preview.height || !origin.height
+        || Math.abs(preview.width / origin.width - 1) > 0.08 || Math.abs(preview.height / origin.height - 1) > 0.08) return null;
+    // The preview has a dummy place_0x0 child. Use its offset from a nearby placed tile.
+    const x = anchor.point.x + (preview.left - origin.left) / origin.width;
+    const y = anchor.point.y + (preview.top - origin.top) / origin.height;
+    if (Math.abs(x - Math.round(x)) > 0.12 || Math.abs(y - Math.round(y)) > 0.12) return null;
+    return { x: Math.round(x), y: Math.round(y), id: artOf(art)?.id ?? null, turns: turnsOf(art) };
+  }
+
+  function livePosition(page, table) {
+    const board = page.querySelector(gameBoard);
+    const players = playersOf(page);
+    if (!board || !players.length) return null;
+    const tiles = tilesOf(board);
+    const placed = [...tiles.values()].map(({ point }) => point).sort((a, b) => a.id - b.id);
+    if (!placed.length) return null;
+
+    const localPanel = page.getElementById("current_player_board")?.closest("[id^='overall_player_board_']");
+    const viewerId = players.find(player => localPanel?.id === "overall_player_board_" + player.id)?.id ?? null;
+    const titleElement = page.getElementById("pagemaintitletext");
+    const title = text(titleElement);
+    const playerLabel = text(titleElement?.querySelector(".playername"));
+    const activePlayer = /^You$/i.test(playerLabel) ? viewerId :
+      (players.find(player => player.name && player.name === playerLabel)?.id ?? null);
+    const final = !!page.querySelector(".gamestate_gameEnd") || /^(?:end of game|game over|game ended)\b/i.test(title);
+    const busy = /updating game situation|final scoring|end[- ]game scoring/i.test(title)
+      || [...page.querySelectorAll(".pointscored")].some(shown) || placed.some(point => point.turns === null);
+    const phase = busy ? "busy" : final ? "final" : /\b(?:place|play|put)\b.{0,30}\b(?:meeple|partisan|follower)\b/i.test(title)
+      ? "meeple" : /\bplace a tile\b/i.test(title) ? "tile" : "busy";
+    const ownTurn = !!viewerId && activePlayer === viewerId && /^You$/i.test(playerLabel);
+    const pile = readNumber(text(page.getElementById("remainingtiles")));
+    const log = relevantLog(page, players);
+    const meepleOptions = phase === "meeple" && ownTurn ? spotsOf(page, tiles) : null;
+    const spotTiles = new Set(meepleOptions?.spots.map(spot => spot.tileId) ?? []);
+    const latestLogTile = log.find(event => event.kind === "tile" && tiles.has(event.tile?.id))?.tile.id;
+    const lastMarkers = [...tiles.values()].filter(({ element }) => element.classList.contains("tile_last_played"));
+    const activeColor = players.find(player => player.id === activePlayer)?.color;
+    colors.color = activeColor || "";
+    const activeMarkers = phase === "meeple" ? lastMarkers.filter(({ element }) => [...element.classList].some(label => {
+      const hex = /^tile_last_([\da-f]{6})$/i.exec(label)?.[1];
+      if (!hex) return false;
+      const style = page.createElement("span").style;
+      style.color = "#" + hex;
+      return style.color === colors.color;
+    })) : [];
+    const lastTileId = spotTiles.size === 1 ? [...spotTiles][0] : activeMarkers.length === 1 ? activeMarkers[0].point.id :
+      lastMarkers.length === 1 ? lastMarkers[0].point.id : latestLogTile ?? null;
+    const confirmTile = liveControl(page, "action_confirm", /^Confirm Tile Placement$/i);
+    const confirmMeeple = phase === "meeple" && ownTurn && liveControl(page, "action_confirm", /^Confirm(?: Meeple Placement)?$/i);
+    if (meepleOptions) {
+      meepleOptions.pass = !!liveControl(page, "action_no_partisan", /^Pass$/i);
+      meepleOptions.confirm = !!confirmMeeple;
+    }
+    const stage = phase === "tile" && ownTurn ? stagedTile(page, tiles, confirmTile) : null;
+    const tileOptions = phase === "tile" && ownTurn ? liveSquares(board, placed) : [];
+    if (stage?.id && !tileOptions.some(point => point.x === stage.x && point.y === stage.y)) {
+      tileOptions.push({ x: stage.x, y: stage.y, allowedTurns: [] });
+      tileOptions.sort((a, b) => a.x - b.x || a.y - b.y);
+    }
+    const heldTileId = artOf(page.getElementById("handtile0"))?.id ?? null;
+    const titleTile = artOf(page.getElementById("title_tile"))?.id ?? null;
+    const pieces = piecesOf(page, tiles, players).map(piece => {
+      const element = page.getElementById(piece.id);
+      const matchingSpot = /^part_\d+_\d+$/.test(piece.id) ?
+        page.getElementById(piece.id.replace(/^part_/, "partspot_")) : null;
+      const location = spotPoint(matchingSpot, tiles.get(piece.tileId)?.element);
+      return { ...piece, spotId: matchingSpot?.id ?? piece.id.replace(/^part_/, "partspot_"),
+        spotU: location.u, spotV: location.v,
+        special: !!element?.matches(".partisan_big, .partisan_abbot, .bigpartisan, .abbotpartisan") };
+    });
+    const { move } = moveInfo(page);
+    const classic = [page.getElementById("handtile0"), page.getElementById("title_tile")]
+      .some(element => shown(element) && element.classList.contains("first_edition"));
+    const specialStock = [...page.querySelectorAll(".partisan_stock .partisan_big, .partisan_stock .partisan_abbot")].some(shown);
+    const frame = {
+      tableId: table, move, phase, viewerId, activePlayer, ownTurn, lastTileId, placed, pile, heldTileId,
+      activeTileId: phase === "tile" ? titleTile : null, meeples: pieces, log, tileOptions, meepleOptions,
+      discardedIds: [...new Set(log.filter(event => event.kind === "discard" && event.tile?.id)
+        .map(event => event.tile.id))].sort((a, b) => a - b),
+      players: players.map(({ id, name, score, count }) => {
+        const stock = page.getElementById("player_partisans_" + id);
+        const reserve = stock ? [...stock.querySelectorAll(".partisan[id^='partboard_']:not(.partisan_big)")].filter(shown).length : null;
+        return { id, name, score, count, reserve };
+      }),
+      unsupportedReason: classic ? "Switch BGA to modern tile art for live play." : null,
+      supported: !classic && !specialStock && players.length === 2 && tiles.has(36) && placed.every(tile => tile.id <= 72)
+        && (pile === null || pile + placed.length <= 72) && players.every(player => player.count === null || player.count <= 1)
+        && pieces.every(piece => !piece.special)
+    };
+    const positionKey = JSON.stringify([table, move, phase, viewerId, activePlayer, ownTurn, lastTileId, placed, pile, heldTileId,
+      frame.activeTileId, frame.players, pieces.map(({ id, playerId, tileId, kind }) => [id, playerId, tileId, kind]),
+      frame.discardedIds]);
+    const decisionKey = JSON.stringify([positionKey, tileOptions, meepleOptions, stage, log]);
+    return { reader, frame, stage, positionKey, decisionKey, confirmTile: !!confirmTile,
+      rotate: !!liveControl(page, "rotatarrow"), confirmMeeple: !!confirmMeeple, page, board };
+  }
+
+  function readLive() {
+    const pages = documents();
+    if (pages.some(page => replayPage(new URL(page.URL)) || nextControl(page))) return null;
+    const route = pages.find(page => livePage(new URL(page.URL)) && tableId(new URL(page.URL)));
+    if (!route) return null;
+    const table = tableId(new URL(route.URL));
+    for (const page of pages) {
+      const packet = livePosition(page, table);
+      if (packet) return packet;
+    }
+    return null;
+  }
+
+  function liveClick(packet, message) {
+    if (!packet || message.reader !== reader || message.positionKey !== packet.positionKey || !packet.frame.ownTurn
+        || !packet.frame.supported) throw new Error("BGA's position changed before the click.");
+    const { frame, page, board, stage } = packet;
+    const { operation, move } = message;
+    let control = null;
+    if (["stage", "meeple", "pass"].includes(operation) && message.decisionKey !== packet.decisionKey) {
+      throw new Error("BGA's legal controls changed before the click.");
+    }
+    if (frame.phase === "tile" && frame.heldTileId === move.tileId) {
+      if (operation === "stage" && frame.tileOptions.some(square => square.x === move.x && square.y === move.y)) {
+        const square = board.querySelector(`.place[id="place_${move.x}x${move.y}"]`);
+        if (playable(square) && !square.closest(".bdtile")) control = square;
+      } else if (stage?.id === move.tileId && stage.x === move.x && stage.y === move.y && stage.turns !== null) {
+        if (operation === "rotate" && stage.turns === message.turns) control = liveControl(page, "rotatarrow");
+        if (operation === "confirmTile" && move.turns.includes(stage.turns)) {
+          control = liveControl(page, "action_confirm", /^Confirm Tile Placement$/i);
+        }
+      }
+    } else if (frame.phase === "meeple") {
+      if (operation === "pass") control = liveControl(page, "action_no_partisan", /^Pass$/i);
+      if (operation === "meeple" && frame.meepleOptions?.spots.some(spot =>
+        spot.id === move.spotId && spot.tileId === move.tileId)) {
+        control = liveControl(page, move.spotId);
+      }
+      if (operation === "confirmMeeple" && frame.lastTileId === move.tileId) {
+        const selected = [...board.querySelectorAll(".partspot.selected")].filter(spot =>
+          shown(spot) && spot.closest("#tile_" + move.tileId));
+        if (selected.length === 1 && selected[0].id === move.spotId) {
+          control = liveControl(page, "action_confirm", /^Confirm(?: Meeple Placement)?$/i);
+        }
+      }
+    }
+    if (!control) throw new Error("BGA did not expose the expected move control.");
+    if (["confirmTile", "meeple", "pass", "confirmMeeple"].includes(operation)) {
+      const step = operation === "pass" || operation === "meeple" ? "meepleDecision" : operation;
+      const key = JSON.stringify([frame.tableId, frame.move, frame.phase, frame.placed, frame.heldTileId, step]);
+      if (submitted.has(key)) throw new Error("A click for this BGA decision was already sent.");
+      submitted.add(key);
+    }
+    control.click();
+    return true;
+  }
+
   chrome.runtime.onMessage.addListener((message, sender, respond) => {
     if (sender.id !== chrome.runtime.id) return;
     try {
-      if (message?.type === "recorder-probe") {
+      if (message?.type === "live-probe") {
+        const packet = readLive();
+        if (!packet) return respond(null);
+        const { page, board, ...response } = packet;
+        respond(response);
+      } else if (message?.type === "live-click") {
+        respond(liveClick(readLive(), message));
+      } else if (message?.type === "recorder-probe") {
         const pages = documents();
         const navigation = replayDocument()?.navigation ?? null;
         const frame = pages.map(snapshot).find(Boolean) ?? null;

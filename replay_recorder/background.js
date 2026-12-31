@@ -10,10 +10,19 @@ function isBgaReplay(address) {
   );
 }
 
+function isBgaLive(address) {
+  if (!address || isBgaReplay(address)) return false;
+  const url = new URL(address);
+  const bgaHost = url.hostname === "boardgamearena.com" || url.hostname.endsWith(".boardgamearena.com");
+  return url.protocol === "https:" && bgaHost && url.searchParams.has("table")
+    && /^\/(?:tableview|(?:\d+\/)?carcassonne)\/?$/i.test(url.pathname);
+}
+
 async function configurePanel(tabId, address) {
   const options = await chrome.sidePanel.getOptions({ tabId });
-  if (isBgaReplay(address)) {
-    const path = "panel.html?tabId=" + tabId;
+  const panel = isBgaReplay(address) ? "panel.html" : isBgaLive(address) ? "live.html" : null;
+  if (panel) {
+    const path = panel + "?tabId=" + tabId;
     if (options.path !== path || !options.enabled) {
       await chrome.sidePanel.setOptions({ tabId, path, enabled: true });
     }

@@ -1,11 +1,11 @@
 {
   "manifest_version": 3,
-  "name": "Carcassonne Replay Recorder",
-  "version": "0.1.2",
+  "name": "Carcassonne BGA Bot and Replay Recorder",
+  "version": "0.2.0",
   "minimum_chrome_version": "114",
-  "description": "Record an approved BGA Carcassonne replay for offline engine verification.",
+  "description": "Play approved Carcassonne tables and record replays for engine verification.",
   "permissions": ["sidePanel", "scripting"],
-  "host_permissions": ["https://*.boardgamearena.com/*"],
-  "action": { "default_title": "Record a Carcassonne replay" },
+  "host_permissions": ["https://*.boardgamearena.com/*", "http://127.0.0.1/*"],
+  "action": { "default_title": "Carcassonne bot and replay recorder" },
   "background": { "service_worker": "background.js" }
 }

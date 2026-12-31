@@ -4,7 +4,7 @@ import { connectedFeatures, segmentKey } from "./features.js";
 
 export const tileCatalog = Object.fromEntries(Array.from({ length: 72 }, (_, i) => [i + 1, tileFeatures(i + 1, 0)]));
 
-function resolveFeatures(frame) {
+export function resolveFeatures(frame) {
   const tiles = new Map(frame.placed.map(tile => [tile.id, tile]));
   const components = connectedFeatures(frame.placed);
   const meeples = frame.meeples.map(piece => {
@@ -12,7 +12,8 @@ function resolveFeatures(frame) {
     if (!tile) return piece;
     const options = tileFeatures(tile.id, tile.turns).filter(feature =>
       (feature.kind === "field") === (piece.kind === "field"));
-    const located = piece.featureId ?? featureAt(tile.id, tile.turns, piece.u, piece.v, piece.kind);
+    const located = piece.featureId ?? featureAt(tile.id, tile.turns, piece.spotU, piece.spotV, piece.kind)
+      ?? featureAt(tile.id, tile.turns, piece.u, piece.v, piece.kind);
     if (options.some(feature => feature.id === located)) return { ...piece, featureId: located };
     const connected = options.map(feature => components?.get(segmentKey(tile.x, tile.y, feature.id)));
     const single = options.length === 1 || connected[0] && connected.every(feature => feature === connected[0]);

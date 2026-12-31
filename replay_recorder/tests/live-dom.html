@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>BGA live DOM fixture</title>
+<style>
+  #map_container { position: relative; margin: 150px; height: 100px; }
+  .bdtile, .place { position: absolute; width: 89px; height: 89px; }
+  .tile_art { width: 100%; height: 100%; }
+  .partisan, .partspot { display: inline-block; height: 10px; width: 10px; }
+  .partspot { position: absolute; }
+  #rotatarrow { position: absolute; width: 50px; height: 50px; top: 20px; left: 20px; }
+</style>
+<span id="move_nbr">3</span>
+<span id="pagemaintitletext"><span class="playername">You</span> must place a tile
+  <div id="title_tile" class="tile_art second_edition" style="background-position:66.6667% 11.1111%"></div>
+</span>
+<div id="generalactions">
+  <button type="button" id="action_confirm" hidden>Confirm Tile Placement</button>
+  <button type="button" id="action_no_partisan" hidden>Pass</button>
+</div>
+<span id="remainingtiles">69</span>
+<div id="player_boards">
+  <div id="overall_player_board_1">
+    <div id="player_name_1"><a style="color:#008000">Fixture player</a></div>
+    <span id="player_score_1">0</span><div id="hand-count-1">1</div>
+    <div id="player_partisans_1"></div>
+    <div id="current_player_board">
+      <div id="handtile0" class="tile_art second_edition" style="background-position:66.6667% 11.1111%"></div>
+    </div>
+  </div>
+  <div id="overall_player_board_2">
+    <div id="player_name_2"><a style="color:#ff0000">Other player</a></div>
+    <span id="player_score_2">0</span><div id="hand-count-2">1</div>
+    <div id="player_partisans_2"></div>
+  </div>
+</div>
+<div id="map_container">
+  <div id="tile_36" class="bdtile" style="top:0;left:0">
+    <div id="tile_art_36" class="tile_art"></div><div id="place_0x0"></div>
+  </div>
+  <div id="place_1x-1" class="place" style="top:-89px;left:89px;opacity:1"></div>
+  <div id="current_tile_container">
+    <div id="tile_current" class="bdtile" style="top:-89px;left:89px" hidden>
+      <div id="tile_art_current" class="tile_art second_edition" style="background-position:66.6667% 11.1111%;transform:rotate(720deg)"></div>
+      <div id="place_0x0"></div><img id="rotatarrow" alt="Rotate">
+    </div>
+  </div>
+</div>
+<pre id="result">RUNNING</pre>
+<script>
+  history.replaceState(null, "", "/tableview?table=123");
+  let listener;
+  window.chrome = { runtime: { id: "fixture", onMessage: { addListener(callback) { listener = callback; } } } };
+</script>
+<script src="/replay_recorder/capture.js"></script>
+<script>
+  const element = id => document.getElementById(id);
+  function send(message) {
+    let response;
+    listener(message, { id: "fixture" }, value => { response = value; });
+    return response;
+  }
+  const probe = () => send({ type: "live-probe" });
+  const click = (packet, operation, move, turns) => send({
+    type: "live-click", reader: packet.reader, positionKey: packet.positionKey,
+    decisionKey: packet.decisionKey, operation, move, turns
+  });
+  const assert = (ok, message) => { if (!ok) throw new Error(message); };
+  for (const id of [1, 2]) {
+    for (let index = 0; index < 8; index++) {
+      const piece = document.createElement("span");
+      piece.id = `partboard_${id}_${index}`;
+      piece.className = index === 7 ? "partisan partisan_big" : "partisan";
+      if (index === 7) piece.style.opacity = "0";
+      element("player_partisans_" + id).append(piece);
+    }
+  }
+  let submissions = 0;
+  const confirm = element("action_confirm");
+  const preview = element("tile_current");
+  const square = element("place_1x-1");
+  square.onclick = () => {
+    preview.hidden = false;
+    confirm.hidden = false;
+    square.style.opacity = "0";
+  };
+  element("rotatarrow").onclick = () => {
+    element("tile_art_current").style.transform = "rotate(810deg)";
+  };
+  confirm.onclick = () => { submissions++; };
+  try {
+    const before = probe();
+    const move = { kind: "tile", tileId: 27, x: 1, y: -1, turns: [1] };
+    assert(before.frame.ownTurn && before.frame.viewerId === "1", "local turn and seat");
+    assert(before.frame.pile === 69 && before.frame.players[0].reserve === 7, "pile and playable reserve");
+    assert(before.frame.placed.length === 1 && before.frame.tileOptions[0].x === 1, "board and native square");
+    assert(click(before, "stage", move) === true, "square click");
+    const staged = probe();
+    assert(staged.frame.placed.length === 1 && staged.stage.x === 1 && staged.stage.y === -1, "rendered preview square");
+    assert(staged.stage.id === 27 && staged.stage.turns === 0, "sprite and 720-degree transform");
+    assert(click(staged, "confirmTile", move).error, "reject wrong rotation");
+    assert(click(staged, "rotate", move, 0) === true, "rotate arrow click");
+    const rotated = probe();
+    assert(rotated.stage.turns === 1 && click(rotated, "confirmTile", move) === true, "810-degree transform and confirmation");
+    assert(click(rotated, "confirmTile", move).error && submissions === 1, "reject a duplicate submission");
+    element("pagemaintitletext").textContent = "Updating game situation...";
+    assert(probe().frame.phase === "busy", "updating banner");
+    preview.hidden = true;
+    confirm.hidden = true;
+    element("handtile0").hidden = true;
+    element("hand-count-1").textContent = "0";
+    element("move_nbr").textContent = "4";
+    element("map_container").insertAdjacentHTML("beforeend", `
+      <div id="tile_27" class="bdtile tile_last_played tile_last_008000" style="top:-89px;left:89px">
+        <div id="tile_art_27" class="tile_art second_edition" style="transform:rotate(90deg)"></div>
+        <div id="place_1x-1"></div>
+        <div id="partspot_27_1" class="partspot" style="top:38.2022%;left:30.3371%;width:17.9775%;height:17.9775%"></div>
+        <div id="partspot_27_3" class="partspot disabled" style="top:41.573%;left:69.6629%"></div>
+      </div>`);
+    element("pagemaintitletext").innerHTML = '<span class="playername">You</span> may place a meeple on the newly placed tile';
+    element("action_no_partisan").hidden = false;
+    element("partspot_27_1").onclick = () => { submissions++; };
+    const meeple = probe();
+    assert(meeple.frame.lastTileId === 27 && meeple.frame.meepleOptions.pass &&
+      meeple.frame.meepleOptions.spots.length === 1, "only enabled meeple spots and Pass");
+    assert(click(meeple, "meeple", { kind: "meeple", spotId: "partspot_27_1", tileId: 27 }) === true, "meeple click");
+    assert(click(meeple, "pass", { kind: "pass" }).error && submissions === 2, "cannot pass after submitting a meeple");
+    square.style.opacity = "1";
+    element("pagemaintitletext").innerHTML = '<span class="playername">Other player</span> must place a tile';
+    assert(!probe().frame.ownTurn && click(meeple, "pass", { kind: "pass" }).error, "opponent turn rejects clicks");
+    element("result").textContent = "PASS live BGA DOM fixture";
+  } catch (error) {
+    element("result").textContent = "FAIL " + error.stack;
+  }
+</script>
+</html>
