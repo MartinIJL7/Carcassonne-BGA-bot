@@ -1,0 +1,2668 @@
+{
+  "format_version": 1,
+  "seed": 14613989202547251472,
+  "first_player": 0,
+  "scores": [
+    22,
+    23
+  ],
+  "winner": 1,
+  "summary": [
+    {
+      "player": 0,
+      "rank": 2,
+      "score": 22,
+      "points": {
+        "roads": 7,
+        "cities": 15,
+        "monasteries": 0,
+        "fields": 0
+      },
+      "meeples_placed": 7,
+      "remaining_meeples": 0
+    },
+    {
+      "player": 1,
+      "rank": 1,
+      "score": 23,
+      "points": {
+        "roads": 10,
+        "cities": 7,
+        "monasteries": 6,
+        "fields": 0
+      },
+      "meeples_placed": 8,
+      "remaining_meeples": 0
+    }
+  ],
+  "moves": [
+    {
+      "number": 1,
+      "player": 0,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "city_diagonal_top_right_shield",
+            "turns": 2
+          },
+          [
+            70,
+            71
+          ],
+          2
+        ]
+      },
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "number": 2,
+      "player": 0,
+      "phase": "meeples",
+      "action": {
+        "type": "MeepleAction",
+        "data": [
+          0,
+          [
+            [
+              70,
+              71
+            ],
+            6
+          ],
+          false
+        ]
+      },
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "number": 3,
+      "player": 1,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "full_city_with_shield",
+            "turns": 0
+          },
+          [
+            70,
+            70
+          ],
+          0
+        ]
+      },
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "number": 4,
+      "player": 1,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "number": 5,
+      "player": 0,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "city_top_bottom_flowers",
+            "turns": 0
+          },
+          [
+            70,
+            72
+          ],
+          0
+        ]
+      },
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "number": 6,
+      "player": 0,
+      "phase": "meeples",
+      "action": {
+        "type": "MeepleAction",
+        "data": [
+          0,
+          [
+            [
+              70,
+              72
+            ],
+            4
+          ],
+          false
+        ]
+      },
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "number": 7,
+      "player": 1,
+      "phase": "tiles",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        0
+      ],
+      "discarded_tile": "crossroads"
+    },
+    {
+      "number": 8,
+      "player": 1,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "city_narrow",
+            "turns": 0
+          },
+          [
+            69,
+            71
+          ],
+          0
+        ]
+      },
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "number": 9,
+      "player": 1,
+      "phase": "meeples",
+      "action": {
+        "type": "MeepleAction",
+        "data": [
+          0,
+          [
+            [
+              69,
+              71
+            ],
+            2
+          ],
+          false
+        ]
+      },
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "number": 10,
+      "player": 0,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "three_split_road",
+            "turns": 3
+          },
+          [
+            70,
+            73
+          ],
+          3
+        ]
+      },
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "number": 11,
+      "player": 0,
+      "phase": "meeples",
+      "action": {
+        "type": "MeepleAction",
+        "data": [
+          0,
+          [
+            [
+              70,
+              73
+            ],
+            2
+          ],
+          false
+        ]
+      },
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "number": 12,
+      "player": 1,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "city_left_right",
+            "turns": 0
+          },
+          [
+            68,
+            71
+          ],
+          0
+        ]
+      },
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "number": 13,
+      "player": 1,
+      "phase": "meeples",
+      "action": {
+        "type": "MeepleAction",
+        "data": [
+          0,
+          [
+            [
+              68,
+              71
+            ],
+            2
+          ],
+          false
+        ]
+      },
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "number": 14,
+      "player": 0,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "straight_road",
+            "turns": 0
+          },
+          [
+            69,
+            73
+          ],
+          0
+        ]
+      },
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "number": 15,
+      "player": 0,
+      "phase": "meeples",
+      "action": {
+        "type": "MeepleAction",
+        "data": [
+          0,
+          [
+            [
+              69,
+              73
+            ],
+            0
+          ],
+          false
+        ]
+      },
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "number": 16,
+      "player": 1,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "straight_road",
+            "turns": 0
+          },
+          [
+            69,
+            74
+          ],
+          0
+        ]
+      },
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "number": 17,
+      "player": 1,
+      "phase": "meeples",
+      "action": {
+        "type": "MeepleAction",
+        "data": [
+          0,
+          [
+            [
+              69,
+              74
+            ],
+            0
+          ],
+          false
+        ]
+      },
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "number": 18,
+      "player": 0,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "city_bottom_grass_shield",
+            "turns": 1
+          },
+          [
+            69,
+            75
+          ],
+          1
+        ]
+      },
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "number": 19,
+      "player": 0,
+      "phase": "meeples",
+      "action": {
+        "type": "MeepleAction",
+        "data": [
+          0,
+          [
+            [
+              69,
+              75
+            ],
+            2
+          ],
+          false
+        ]
+      },
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "number": 20,
+      "player": 1,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "bent_road",
+            "turns": 1
+          },
+          [
+            70,
+            74
+          ],
+          1
+        ]
+      },
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "number": 21,
+      "player": 1,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "number": 22,
+      "player": 0,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "bent_road",
+            "turns": 1
+          },
+          [
+            71,
+            73
+          ],
+          1
+        ]
+      },
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "number": 23,
+      "player": 0,
+      "phase": "meeples",
+      "action": {
+        "type": "MeepleAction",
+        "data": [
+          0,
+          [
+            [
+              71,
+              73
+            ],
+            0
+          ],
+          false
+        ]
+      },
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "number": 24,
+      "player": 1,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "three_split_road",
+            "turns": 0
+          },
+          [
+            72,
+            71
+          ],
+          0
+        ]
+      },
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "number": 25,
+      "player": 1,
+      "phase": "meeples",
+      "action": {
+        "type": "MeepleAction",
+        "data": [
+          0,
+          [
+            [
+              72,
+              71
+            ],
+            6
+          ],
+          false
+        ]
+      },
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "number": 26,
+      "player": 0,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "city_top_road_bend_left",
+            "turns": 0
+          },
+          [
+            72,
+            72
+          ],
+          0
+        ]
+      },
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "number": 27,
+      "player": 0,
+      "phase": "meeples",
+      "action": {
+        "type": "MeepleAction",
+        "data": [
+          0,
+          [
+            [
+              72,
+              72
+            ],
+            0
+          ],
+          false
+        ]
+      },
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "number": 28,
+      "player": 1,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "city_diagonal_top_right_shield_flowers",
+            "turns": 1
+          },
+          [
+            71,
+            74
+          ],
+          1
+        ]
+      },
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "number": 29,
+      "player": 1,
+      "phase": "meeples",
+      "action": {
+        "type": "MeepleAction",
+        "data": [
+          0,
+          [
+            [
+              71,
+              74
+            ],
+            2
+          ],
+          false
+        ]
+      },
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "number": 30,
+      "player": 0,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "three_split_road",
+            "turns": 3
+          },
+          [
+            72,
+            70
+          ],
+          3
+        ]
+      },
+      "scores": [
+        0,
+        0
+      ]
+    },
+    {
+      "number": 31,
+      "player": 0,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 32,
+      "player": 1,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "city_diagonal_top_left_road",
+            "turns": 0
+          },
+          [
+            72,
+            74
+          ],
+          0
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 33,
+      "player": 1,
+      "phase": "meeples",
+      "action": {
+        "type": "MeepleAction",
+        "data": [
+          0,
+          [
+            [
+              72,
+              74
+            ],
+            2
+          ],
+          false
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 34,
+      "player": 0,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "bent_road",
+            "turns": 1
+          },
+          [
+            72,
+            75
+          ],
+          1
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 35,
+      "player": 0,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 36,
+      "player": 1,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "chapel",
+            "turns": 0
+          },
+          [
+            72,
+            76
+          ],
+          0
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 37,
+      "player": 1,
+      "phase": "meeples",
+      "action": {
+        "type": "MeepleAction",
+        "data": [
+          0,
+          [
+            [
+              72,
+              76
+            ],
+            8
+          ],
+          false
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 38,
+      "player": 0,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "chapel",
+            "turns": 0
+          },
+          [
+            73,
+            76
+          ],
+          0
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 39,
+      "player": 0,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 40,
+      "player": 1,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "city_top_straight_road",
+            "turns": 3
+          },
+          [
+            71,
+            75
+          ],
+          3
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 41,
+      "player": 1,
+      "phase": "meeples",
+      "action": {
+        "type": "MeepleAction",
+        "data": [
+          2,
+          [
+            [
+              71,
+              75
+            ],
+            3
+          ],
+          false
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 42,
+      "player": 0,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "straight_road",
+            "turns": 0
+          },
+          [
+            73,
+            77
+          ],
+          0
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 43,
+      "player": 0,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 44,
+      "player": 1,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "chapel",
+            "turns": 0
+          },
+          [
+            73,
+            78
+          ],
+          0
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 45,
+      "player": 1,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 46,
+      "player": 0,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "city_top_crossroads",
+            "turns": 3
+          },
+          [
+            74,
+            77
+          ],
+          3
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 47,
+      "player": 0,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 48,
+      "player": 1,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "city_top_road_bend_right",
+            "turns": 0
+          },
+          [
+            70,
+            75
+          ],
+          0
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 49,
+      "player": 1,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 50,
+      "player": 0,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "city_bottom_road_shield",
+            "turns": 1
+          },
+          [
+            70,
+            76
+          ],
+          1
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 51,
+      "player": 0,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 52,
+      "player": 1,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "city_top_road_bend_left",
+            "turns": 2
+          },
+          [
+            73,
+            79
+          ],
+          2
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 53,
+      "player": 1,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 54,
+      "player": 0,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "bent_road_flowers",
+            "turns": 1
+          },
+          [
+            73,
+            80
+          ],
+          1
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 55,
+      "player": 0,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 56,
+      "player": 1,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "city_top_crossroads",
+            "turns": 3
+          },
+          [
+            70,
+            77
+          ],
+          3
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 57,
+      "player": 1,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 58,
+      "player": 0,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "bent_road",
+            "turns": 1
+          },
+          [
+            70,
+            78
+          ],
+          1
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 59,
+      "player": 0,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 60,
+      "player": 1,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "city_top_road_bend_right",
+            "turns": 0
+          },
+          [
+            72,
+            77
+          ],
+          0
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 61,
+      "player": 1,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 62,
+      "player": 0,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "city_diagonal_top_left_shield_road",
+            "turns": 3
+          },
+          [
+            69,
+            76
+          ],
+          3
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 63,
+      "player": 0,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 64,
+      "player": 1,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "bent_road",
+            "turns": 1
+          },
+          [
+            72,
+            78
+          ],
+          1
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 65,
+      "player": 1,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 66,
+      "player": 0,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "city_top_crossroads",
+            "turns": 1
+          },
+          [
+            69,
+            77
+          ],
+          1
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 67,
+      "player": 0,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 68,
+      "player": 1,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "city_bottom_grass",
+            "turns": 1
+          },
+          [
+            73,
+            81
+          ],
+          1
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 69,
+      "player": 1,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 70,
+      "player": 0,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "city_bottom_grass_flowers",
+            "turns": 1
+          },
+          [
+            74,
+            81
+          ],
+          1
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 71,
+      "player": 0,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 72,
+      "player": 1,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "city_top",
+            "turns": 0
+          },
+          [
+            70,
+            79
+          ],
+          0
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 73,
+      "player": 1,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 74,
+      "player": 0,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "city_narrow_shield",
+            "turns": 3
+          },
+          [
+            70,
+            80
+          ],
+          3
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 75,
+      "player": 0,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 76,
+      "player": 1,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "chapel",
+            "turns": 0
+          },
+          [
+            70,
+            81
+          ],
+          0
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 77,
+      "player": 1,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 78,
+      "player": 0,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "city_top_right",
+            "turns": 3
+          },
+          [
+            73,
+            82
+          ],
+          3
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 79,
+      "player": 0,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 80,
+      "player": 1,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "city_top",
+            "turns": 0
+          },
+          [
+            73,
+            83
+          ],
+          0
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 81,
+      "player": 1,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 82,
+      "player": 0,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "bent_road",
+            "turns": 3
+          },
+          [
+            72,
+            79
+          ],
+          3
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 83,
+      "player": 0,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 84,
+      "player": 1,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "city_top_straight_road",
+            "turns": 0
+          },
+          [
+            71,
+            80
+          ],
+          0
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 85,
+      "player": 1,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 86,
+      "player": 0,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "city_left_right",
+            "turns": 1
+          },
+          [
+            73,
+            84
+          ],
+          1
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 87,
+      "player": 0,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 88,
+      "player": 1,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "city_top",
+            "turns": 0
+          },
+          [
+            73,
+            85
+          ],
+          0
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 89,
+      "player": 1,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 90,
+      "player": 0,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "straight_road",
+            "turns": 0
+          },
+          [
+            73,
+            86
+          ],
+          0
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 91,
+      "player": 0,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 92,
+      "player": 1,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "city_top_straight_road",
+            "turns": 2
+          },
+          [
+            71,
+            81
+          ],
+          2
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 93,
+      "player": 1,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 94,
+      "player": 0,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "city_diagonal_top_left_shield_road",
+            "turns": 0
+          },
+          [
+            69,
+            78
+          ],
+          0
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 95,
+      "player": 0,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 96,
+      "player": 1,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "city_bottom_road",
+            "turns": 1
+          },
+          [
+            72,
+            81
+          ],
+          1
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 97,
+      "player": 1,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 98,
+      "player": 0,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "bent_road",
+            "turns": 2
+          },
+          [
+            74,
+            86
+          ],
+          2
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 99,
+      "player": 0,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 100,
+      "player": 1,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "city_diagonal_top_right_flowers",
+            "turns": 0
+          },
+          [
+            74,
+            84
+          ],
+          0
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 101,
+      "player": 1,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 102,
+      "player": 0,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "city_diagonal_top_right",
+            "turns": 1
+          },
+          [
+            72,
+            73
+          ],
+          1
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 103,
+      "player": 0,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 104,
+      "player": 1,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "straight_road",
+            "turns": 0
+          },
+          [
+            73,
+            87
+          ],
+          0
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 105,
+      "player": 1,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 106,
+      "player": 0,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "straight_road",
+            "turns": 0
+          },
+          [
+            73,
+            88
+          ],
+          0
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 107,
+      "player": 0,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 108,
+      "player": 1,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "city_top_road_bend_right",
+            "turns": 2
+          },
+          [
+            74,
+            87
+          ],
+          2
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 109,
+      "player": 1,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 110,
+      "player": 0,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "city_diagonal_top_left_road",
+            "turns": 2
+          },
+          [
+            69,
+            79
+          ],
+          2
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 111,
+      "player": 0,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 112,
+      "player": 1,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "city_bottom_grass",
+            "turns": 1
+          },
+          [
+            75,
+            87
+          ],
+          1
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 113,
+      "player": 1,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 114,
+      "player": 0,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "city_top_left_flowers",
+            "turns": 0
+          },
+          [
+            75,
+            88
+          ],
+          0
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 115,
+      "player": 0,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 116,
+      "player": 1,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "chapel_with_road",
+            "turns": 1
+          },
+          [
+            74,
+            78
+          ],
+          1
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 117,
+      "player": 1,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 118,
+      "player": 0,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "straight_road_flowers",
+            "turns": 0
+          },
+          [
+            75,
+            89
+          ],
+          0
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 119,
+      "player": 0,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 120,
+      "player": 1,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "three_split_road",
+            "turns": 0
+          },
+          [
+            72,
+            80
+          ],
+          0
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 121,
+      "player": 1,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 122,
+      "player": 0,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "city_top",
+            "turns": 2
+          },
+          [
+            73,
+            89
+          ],
+          2
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 123,
+      "player": 0,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 124,
+      "player": 1,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "bent_road",
+            "turns": 2
+          },
+          [
+            76,
+            89
+          ],
+          2
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 125,
+      "player": 1,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 126,
+      "player": 0,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "straight_road",
+            "turns": 2
+          },
+          [
+            68,
+            76
+          ],
+          2
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 127,
+      "player": 0,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 128,
+      "player": 1,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "chapel_with_road",
+            "turns": 1
+          },
+          [
+            71,
+            82
+          ],
+          1
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 129,
+      "player": 1,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 130,
+      "player": 0,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "city_diagonal_top_left_road",
+            "turns": 0
+          },
+          [
+            74,
+            89
+          ],
+          0
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 131,
+      "player": 0,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 132,
+      "player": 1,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "city_diagonal_top_right",
+            "turns": 0
+          },
+          [
+            74,
+            79
+          ],
+          0
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 133,
+      "player": 1,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 134,
+      "player": 0,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "city_narrow_shield",
+            "turns": 1
+          },
+          [
+            72,
+            83
+          ],
+          1
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 135,
+      "player": 0,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 136,
+      "player": 1,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "city_bottom_road_shield",
+            "turns": 1
+          },
+          [
+            76,
+            90
+          ],
+          1
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 137,
+      "player": 1,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 138,
+      "player": 0,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "city_top_flowers",
+            "turns": 3
+          },
+          [
+            74,
+            80
+          ],
+          3
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 139,
+      "player": 0,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 140,
+      "player": 1,
+      "phase": "tiles",
+      "action": {
+        "type": "TileAction",
+        "data": [
+          {
+            "description": "city_top_road_bend_left",
+            "turns": 2
+          },
+          [
+            72,
+            84
+          ],
+          2
+        ]
+      },
+      "scores": [
+        0,
+        2
+      ]
+    },
+    {
+      "number": 141,
+      "player": 1,
+      "phase": "meeples",
+      "action": {
+        "type": "PassAction"
+      },
+      "scores": [
+        22,
+        23
+      ]
+    }
+  ]
+}
